@@ -17,6 +17,10 @@ for (const required of ['THIRD_PARTY_NOTICES.md','LICENSE','README.md','README-c
   assert.ok(archive.files.some(f=>f.path===required),`Packed archive is missing ${required}`);
 }
 const pkg=JSON.parse(readFileSync(join(root,'package.json'),'utf8'));
+for (const dep of Object.keys(pkg.dependencies ?? {})) {
+  assert.ok(!dep.startsWith('@codemirror/') && dep !== '@lezer/highlight',
+    `Bundled package must not be in runtime dependencies: ${dep}`);
+}
 for (const specifier of ['.', './codemirror', './commands', './styles.css', './codemirror/styles.css', './package.json']) {
   assert.ok(Object.hasOwn(pkg.exports, specifier), `Stable editor package entry was removed: ${specifier}`);
 }
@@ -46,13 +50,27 @@ assert.ok(renderToStaticMarkup(createElement(ReactiveMarkdownEditor,{value:'hell
 `);
 run(['smoke.mjs'],consumer);
 writeFileSync(join(consumer, 'consumer.ts'), `
-import { ReactiveMarkdownEditor, type ReactiveMarkdownEditorProps, type ReactiveMarkdownEditorHandle } from 'reactive-md-editor';
-import { ReactiveMarkdownCodeEditor } from 'reactive-md-editor/codemirror';
+import { ReactiveMarkdownEditor, type EditorImageInsertRequest, type EditorSelection, type ReactiveMarkdownEditorProps, type ReactiveMarkdownEditorHandle } from 'reactive-md-editor';
+import { ReactiveMarkdownCodeEditor, type EditorImageInsertRequest as CodeEditorImageInsertRequest } from 'reactive-md-editor/codemirror';
 import { insertTemplate } from 'reactive-md-editor/commands';
+const handleInsertImage = (request: EditorImageInsertRequest) => {
+  const same: CodeEditorImageInsertRequest = request;
+  if (same.source === 'paste') {
+    const files: readonly File[] = same.files;
+    void files;
+  }
+};
+const handleSelectionChange = (selection: EditorSelection) => {
+  const span: number = selection.end - selection.start;
+  void span;
+};
 const props: ReactiveMarkdownEditorProps = {
   analysisBackend: 'v3',
   value: 'hello',
   onChange() {},
+  onInsertImage: handleInsertImage,
+  onSelectionChange: handleSelectionChange,
+  createCompletionWorker: () => new Worker(''),
   observer: {
     onDiagnostic(diagnostic) {
       const severity: 'error' | 'warning' = diagnostic.severity;

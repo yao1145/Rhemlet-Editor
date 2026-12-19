@@ -12,6 +12,7 @@ import {completionWorkerThreshold,createCompletionQuery} from './completion-quer
 interface AssistanceOptions {
   locale: EditorLocale;
   compileOptions?: LocalCompileOptions;
+  createCompletionWorker?: () => Worker;
   coordinates(state: EditorState): SourceCoordinates;
   analysis(source: string): AuthorAnalysis | undefined;
   analysisChanged: StateEffectType<null>;
@@ -140,7 +141,7 @@ export function createSourceAssistance(options: AssistanceOptions) {
   const optionalAttributes: CompletionSection = {name: copy.optionalAttributes, rank: 1};
   let lookup: ReturnType<typeof createLocalAuthoringLookup> | undefined;
   let currentTheme: string | undefined;
-  const query = createCompletionQuery();
+  const query = createCompletionQuery(options.createCompletionWorker);
   let generation = 0;
   const cancel = () => { generation++; query.cancel(); };
   const reset = () => { generation++; query.destroy(); };

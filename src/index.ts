@@ -27,6 +27,7 @@ export type { EditorSurface } from './contracts/surface';
 export type {
   EditorEdit,
   EditorComponentMode,
+  EditorImageInsertRequest,
   EditorLocale,
   EditorSelection,
   EditorTheme,

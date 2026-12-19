@@ -49,8 +49,9 @@
     "build:types": "tsc -p tsconfig.build.json && node scripts/finalize-declarations.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "check": "npm run typecheck && npm run check:docs && npm run test && npm run build && npm run test:package",
+    "check": "npm run typecheck && npm run check:docs && npm run check:vendor && npm run test && npm run build && npm run test:package",
     "check:docs": "node scripts/check-docs.mjs",
+    "check:vendor": "node scripts/check-vendor.mjs",
     "notices": "node scripts/generate-notices.mjs && node scripts/append-engine-notices.mjs",
     "prepack": "npm run build && npm run notices",
     "test:package": "node scripts/verify-package.mjs"
@@ -65,7 +66,7 @@
       "optional": true
     }
   },
-  "dependencies": {
+  "devDependencies": {
     "@codemirror/autocomplete": "6.20.4",
     "@codemirror/commands": "6.11.1",
     "@codemirror/lang-markdown": "6.5.2",
@@ -74,9 +75,7 @@
     "@codemirror/search": "6.7.2",
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.43.15",
-    "@lezer/highlight": "1.2.5"
-  },
-  "devDependencies": {
+    "@lezer/highlight": "1.2.5",
     "@types/node": "26.6.5",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",

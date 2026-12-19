@@ -1,4 +1,4 @@
-import type {ReactiveMarkdownEditorProps,EditorSelection,EditorViewMode} from '../contracts/types';
+import type {EditorImageInsertRequest,ReactiveMarkdownEditorProps,EditorSelection,EditorViewMode} from '../contracts/types';
 import type {MobileEditorProps} from '../mobile/types';
 import type {AuthorAnalysis,Diagnostic,SourceRange} from 'reactive-md';
 import type {LocalObserver} from 'reactive-md/observability';
@@ -31,6 +31,8 @@ export interface ReactiveMarkdownCodeEditorProps extends ReactiveMarkdownEditorP
   analysisBackend?: 'v2' | 'v3';
   /** Optional compile worker factory for CSP-sensitive hosts. */
   createAnalysisWorker?:()=>Worker;
+  /** Optional completion worker factory for CSP-sensitive hosts. */
+  createCompletionWorker?:()=>Worker;
   /** Receives structured compile diagnostics and Worker trace events. */
   observer?: LocalObserver;
 }
@@ -45,4 +47,4 @@ export interface ReactiveMarkdownCodeEditorHandle {
   undo():void;
   redo():void;
 }
-export type {EditorSelection,EditorViewMode,Diagnostic};
+export type {EditorImageInsertRequest,EditorSelection,EditorViewMode,Diagnostic};

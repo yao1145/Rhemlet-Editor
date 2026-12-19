@@ -11,7 +11,7 @@ import type {AuthorAnalysis,Diagnostic,LocalCompileOptions} from 'reactive-md';
 import {localQuickFixForDiagnostic} from '../authoring/language-services';
 import {quickFixLabel,verifiedQuickFix} from '../authoring/quick-fixes';
 import type {EditorSurface} from '../contracts/surface';
-import type {EditorEdit,EditorLocale,EditorSelection as SourceSelection} from '../contracts/types';
+import type {EditorEdit,EditorImageInsertRequest,EditorLocale,EditorSelection as SourceSelection} from '../contracts/types';
 import {AUTHORING_COPY} from '../localization/source-authoring-copy';
 import {isSourceRange,SourceCoordinates,type SourceChange} from './source-coordinates';
 import {createSourceAssistance} from './source-assistance';
@@ -23,8 +23,11 @@ const programmatic=Annotation.define<boolean>();
 export interface ControllerOptions {
   value:string;readOnly:boolean;disabled:boolean;label:string;locale:EditorLocale;placeholder?:string;id?:string;
   authoring?:boolean;compileOptions?:LocalCompileOptions;authoringOptionsKey?:string;
+  createCompletionWorker?:()=>Worker;
   documentKey?:string|number;sourceRevision?:number;
   onChange(value:string,transaction:EditorTransaction):void;
+  onSelectionChange?(selection:SourceSelection):void;
+  onInsertImage?(request:EditorImageInsertRequest):void;
   onUpdate():void;
 }
 function difference(before:string,after:string):SourceChange[]{
@@ -73,6 +76,7 @@ export class CodeEditorController {
   private analysisTimer:ReturnType<typeof setTimeout>|null=null;
   private readonly coordinates:StateField<SourceCoordinates>;
   private assistance:ReturnType<typeof createSourceAssistance>|null;
+  private lastSelection:SourceSelection;
   constructor(parent:HTMLElement,options:ControllerOptions){
     this.options=options;this.seed=new SourceCoordinates(options.value);
     this.coordinates=StateField.define<SourceCoordinates>({
@@ -170,6 +174,13 @@ export class CodeEditorController {
           if(pending&&pending.model===this.model)this.setAnalysis(pending.value,pending.model.source,pending.diagnostics);
         },0);
         return false;
+      },paste:event=>{
+        if(this.options.readOnly||this.options.disabled||!this.options.onInsertImage)return false;
+        const files=event.clipboardData?.files;
+        if(!files||files.length===0)return false;
+        event.preventDefault();
+        this.options.onInsertImage({source:'paste',files:Array.from(files)});
+        return true;
       }}),
       EditorView.theme({
         '&':{height:'100%',backgroundColor:'var(--code-bg)',color:'var(--code-ink)'},
@@ -190,6 +201,7 @@ export class CodeEditorController {
     const tree=parent.getRootNode();
     const root=tree.nodeType===11&&'host' in tree?tree as ShadowRoot:parent.ownerDocument;
     this.view=new EditorView({root,state:this.createState()});
+    this.lastSelection=this.selection();
     parent.appendChild(this.view.dom);
     this.surface={
       read:()=>({value:this.model.source,selection:this.selection()}),element:()=>this.disposed?null:this.view.contentDOM,
@@ -211,6 +223,7 @@ export class CodeEditorController {
     return createSourceAssistance({
       analysisChanged,
       locale:this.options.locale,compileOptions:this.options.compileOptions,
+      createCompletionWorker:this.options.createCompletionWorker,
       coordinates:state=>state.field(this.coordinates),
       analysis:source=>this.analysis?.model===this.model&&this.source===source?this.analysis.value:undefined,
     });
@@ -220,7 +233,13 @@ export class CodeEditorController {
   get canUndo(){return undoDepth(this.view.state)>0;}
   get canRedo(){return redoDepth(this.view.state)>0;}
   get composing(){return this.composingSession||this.view.compositionStarted;}
-  private emit(){for(const listener of this.listeners)listener();this.options.onUpdate();}
+  private emitSelection(){
+    const next=this.selection();
+    if(next.start===this.lastSelection.start&&next.end===this.lastSelection.end)return;
+    this.lastSelection=next;
+    this.options.onSelectionChange?.(next);
+  }
+  private emit(){for(const listener of this.listeners)listener();this.options.onUpdate();if(!this.disposed)this.emitSelection();}
   private updated(update:ViewUpdate){
     if(this.disposed||this.suppressed)return;
     const previous=update.startState.field(this.coordinates),next=update.state.field(this.coordinates);
@@ -250,7 +269,7 @@ export class CodeEditorController {
     // in that case to invalidate a pending completion or dismiss signature help.
     const revisionOnly=generationChanged&&this.optionsRevision===this.revision;
     this.optionsRevision=this.revision;
-    const assistanceChanged=authoringChanged||this.options.locale!==options.locale;
+    const assistanceChanged=authoringChanged||this.options.locale!==options.locale||this.options.createCompletionWorker!==options.createCompletionWorker;
     const changed=assistanceChanged||this.options.readOnly!==options.readOnly||this.options.disabled!==options.disabled||this.options.label!==options.label||this.options.placeholder!==options.placeholder||this.options.id!==options.id;
     const locked=options.readOnly||options.disabled;
     this.options=options;

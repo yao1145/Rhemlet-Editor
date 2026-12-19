@@ -1,11 +1,14 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { Diagnostic, LocalCompileOptions, LocalDocument } from 'reactive-md';
 
-import type { EditorLocale } from './command-types';
+import type { EditorLocale, EditorSelection } from './command-types';
 export type { EditorLocale, EditorSelection, EditorEdit } from './command-types';
 export type EditorTheme = 'light' | 'dark' | 'auto';
 export type EditorViewMode = 'edit' | 'split' | 'preview';
 export type EditorComponentMode = 'default' | 'minimal';
+export type EditorImageInsertRequest =
+  | { readonly source: 'toolbar' }
+  | { readonly source: 'paste'; readonly files: readonly File[] };
 
 export interface ReactiveMarkdownEditorProps {
   value: string;
@@ -42,4 +45,8 @@ export interface ReactiveMarkdownEditorProps {
   toolbarStatus?: ReactNode;
   /** Open the host's export dialog for formats such as HTML and PDF. */
   onExport?(): void;
+  /** Handle image insertion from the toolbar menu or clipboard paste. */
+  onInsertImage?(request: EditorImageInsertRequest): void;
+  /** Called when the mapped source selection changes. */
+  onSelectionChange?(selection: EditorSelection): void;
 }

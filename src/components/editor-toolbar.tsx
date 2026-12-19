@@ -48,7 +48,7 @@ import {
 import type { LocalCompileOptions } from 'reactive-md/authoring';
 import { useEditorLocale } from '../localization/locale';
 import { EDITOR_TOOLBAR_COPY } from '../localization/editor-i18n';
-import type { EditorLocale } from '../contracts/types';
+import type { EditorImageInsertRequest, EditorLocale } from '../contracts/types';
 import {type EditorSurface} from '../contracts/surface';
 import {Icon,ToolbarButton,getMenuItems,moveMenuFocus,keepEditorFocus,type IconName,type MenuEdge} from './toolbar-parts';
 import type {CompactToolbarChrome} from './toolbar-compact';
@@ -62,6 +62,8 @@ export interface EditorToolbarProps {
   canUndo: boolean;
   canRedo: boolean;
   onExport?(): void;
+  /** Handle image insertion from the toolbar menu instead of inserting placeholder syntax. */
+  onInsertImage?(request: EditorImageInsertRequest): void;
   /** Render the download action only when the host supplies a handler. */
   showExport?: boolean;
   /** Read-only and disabled editors leave every action without effect. */
@@ -222,6 +224,7 @@ export function EditorToolbar({
   canUndo,
   canRedo,
   onExport,
+  onInsertImage,
   showExport = false,
   disabled = false,
   compileOptions,
@@ -709,7 +712,15 @@ export function EditorToolbar({
                 tabIndex={-1}
                 className="editor-toolbar-menu-item editor-toolbar-insert-item"
                 onMouseDown={keepEditorFocus}
-                onClick={() => applySimple(item.command)}
+                onClick={() => {
+                  if (item.labelKey === 'image' && onInsertImage) {
+                    if (disabled) return;
+                    setOpenMenu(null);
+                    onInsertImage({ source: 'toolbar' });
+                    return;
+                  }
+                  applySimple(item.command);
+                }}
               >
                 <Icon name={item.icon} className="editor-toolbar-menu-icon" />
                 <span>{item.label}</span>
