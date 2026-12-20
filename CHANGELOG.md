@@ -2,6 +2,33 @@
 
 **English** · [中文](CHANGELOG-ch.md)
 
+## 0.5.0 (2026-12-20)
+
+Requires `reactive-md@^0.12.0` and builds the analysis Worker from engine 0.12.0.
+
+### Added
+
+- `onInsertImage` receives an `EditorImageInsertRequest`: the toolbar Insert menu
+  reports `{ source: 'toolbar' }` and clipboard paste with files reports
+  `{ source: 'paste', files }`. When the prop is omitted, the toolbar inserts
+  Markdown image syntax and paste keeps CodeMirror's default behavior.
+- `onSelectionChange` reports the mapped source selection when it changes and
+  skips identical ranges.
+- `createCompletionWorker` on `ReactiveMarkdownCodeEditor` supplies the
+  completion Worker factory for CSP-sensitive hosts. Changing the factory
+  recreates the Worker.
+- The root and `./codemirror` entries export `EditorImageInsertRequest`.
+- `npm run check:vendor` rejects missing, orphaned or duplicate package archives
+  in `vendor/`. `npm run check` runs it.
+
+### Changed
+
+- Moved bundled CodeMirror packages (`@codemirror/*` and `@lezer/highlight`)
+  from `dependencies` to `devDependencies`. They are bundled into `dist`, so
+  consumers no longer install them as transitive dependencies. The packed
+  consumer check rejects bundled packages in runtime dependencies and verifies
+  the new public hook types.
+
 ## 0.4.2
 
 Requires `reactive-md@^0.11.3` and builds the analysis Worker from engine 0.11.3. Initial mount reads the compact frame before attaching CodeMirror and defers narrow-width measurement to the container query and ResizeObserver, and source-coordinate construction skips work for LF-only and CR/CRLF documents.

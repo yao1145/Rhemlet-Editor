@@ -2,6 +2,29 @@
 
 **中文** · [English](CHANGELOG.md)
 
+## 0.5.0（2026-12-20）
+
+要求 `reactive-md@^0.12.0`，并使用引擎 0.12.0 构建分析 Worker。
+
+### 新增
+
+- `onInsertImage` 接收 `EditorImageInsertRequest`：工具栏插入菜单传入
+  `{ source: 'toolbar' }`，含文件的剪贴板粘贴传入 `{ source: 'paste', files }`。
+  省略该 prop 时，工具栏仍插入 Markdown 图片语法，粘贴沿用 CodeMirror 默认行为。
+- `onSelectionChange` 在映射后的源码选区变化时触发，相同范围不重复通知。
+- `ReactiveMarkdownCodeEditor` 新增 `createCompletionWorker`，供 CSP 受限宿主
+  提供补全 Worker 工厂。更换工厂会重建 Worker。
+- 根入口与 `./codemirror` 入口导出 `EditorImageInsertRequest`。
+- 新增 `npm run check:vendor`，拒绝 `vendor/` 中缺失、未引用或同一包存在
+  多个的归档文件。`npm run check` 会运行该检查。
+
+### 变更
+
+- 将已打包的 CodeMirror 包（`@codemirror/*` 与 `@lezer/highlight`）从
+  `dependencies` 移至 `devDependencies`。这些包已打包进 `dist`，消费者不再把
+  它们作为传递依赖安装。打包消费者检查会拒绝运行时依赖中的打包包，并验证新的
+  公开 hook 类型。
+
 ## 0.4.2
 
 要求 `reactive-md@^0.11.3`，并使用引擎 0.11.3 构建分析 Worker。初始挂载在接入 CodeMirror 之前读取紧凑框架状态，把窄宽测量交给容器查询与 ResizeObserver；源码坐标构造在纯 LF 与 CR/CRLF 文档上跳过无关工作。
