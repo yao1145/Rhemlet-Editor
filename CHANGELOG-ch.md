@@ -2,6 +2,10 @@
 
 **中文** · [English](CHANGELOG.md)
 
+## 0.5.1
+
+要求 `reactive-md@^0.12.1`，并使用引擎 0.12.1 构建分析 Worker。编辑器 API 不变。
+
 ## 0.5.0（2026-12-20）
 
 要求 `reactive-md@^0.12.0`，并使用引擎 0.12.0 构建分析 Worker。

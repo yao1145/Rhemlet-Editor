@@ -6,14 +6,14 @@ CodeMirror 6 source editor for Reactive MD documents. It renders the Markdown
 source with syntax highlighting, a formatting toolbar, authoring aids and an
 optional preview slot.
 
-`reactive-md-editor@0.5.0` pairs with `reactive-md@0.12.0` and declares the engine peer `^0.12.0`.
+`reactive-md-editor@0.5.1` pairs with `reactive-md@0.12.1` and declares the engine peer `^0.12.1`.
 
 ## Install
 
 Install the editor and its engine together.
 
 ```bash
-npm install reactive-md-editor@0.5.0 reactive-md@0.12.0 react@^19.0.0 react-dom@^19.0.0
+npm install reactive-md-editor@0.5.1 reactive-md@0.12.1 react@^19.0.0 react-dom@^19.0.0
 ```
 
 React 19 is required, `react-dom` is an optional
@@ -74,6 +74,8 @@ CodeMirror's default behavior. `onSelectionChange` reports the mapped source
 selection whenever it changes. `createCompletionWorker` supplies the completion
 Worker factory for CSP-sensitive hosts and recreates the Worker when the factory
 changes.
+
+Version 0.5.1 builds the analysis Worker from engine 0.12.1 and keeps the editor API unchanged.
 
 ### Entry points
 
@@ -140,7 +142,7 @@ const request = { documentKey, revision, source, optionsKey: localCompileOptions
 
 An envelope from another revision or document is ignored, even when the text matches. Hosts omitting both revision fields keep the original text/options check. The private Worker tracks each edit automatically. Source offsets use the original UTF-16 string; a jump inside CRLF or a surrogate pair is rejected.
 
-With Editor 0.5.0 and engine 0.12.0, pass the preview's negotiated `compileOptions.documentExpressionsV2`. Typing `{{ dis` suggests `discount(price: number, rate: number): number` when the host has declared it. Tab places the caret inside the call. The current argument is underlined; the authoring panel shows the host version and every call site. For `discount(price)`, a unique `rate` binding allows a one-step repair. The editor rechecks the diagnostic before applying it. A conflicting name blocks rename. Use Editor 0.4.0 for standard authoring on 0.11.0.
+With Editor 0.5.1 and engine 0.12.1, pass the preview's negotiated `compileOptions.documentExpressionsV2`. Typing `{{ dis` suggests `discount(price: number, rate: number): number` when the host has declared it. Tab places the caret inside the call. The current argument is underlined; the authoring panel shows the host version and every call site. For `discount(price)`, a unique `rate` binding allows a one-step repair. The editor rechecks the diagnostic before applying it. A conflicting name blocks rename. Use Editor 0.4.0 for standard authoring on 0.11.0.
 
 Run `npm run test:package` with `RMD_EDITOR_PEER_ARCHIVE` set to an earlier engine tarball to verify the built editor against that peer.
 
@@ -155,10 +157,10 @@ for the directory map and import rules, or
 ## Development
 
 The development install resolves the engine from the content-addressed
-`reactive-md@0.12.0` candidate tarball in `vendor/`. The dependency path includes
+`reactive-md@0.12.1` candidate tarball in `vendor/`. The dependency path includes
 the SHA-256 prefix, and `package-lock.json` records the full npm integrity value.
 The tarball is a development dependency used to build the Worker and matches the
-0.5.0 peer range. `npm run check:vendor` verifies that `vendor/` contains only
+0.5.1 peer range. `npm run check:vendor` verifies that `vendor/` contains only
 the active candidate archives referenced by `package.json`.
 
 ```bash
@@ -175,7 +177,7 @@ the two READMEs, the two changelogs, `LICENSE` and `THIRD_PARTY_NOTICES.md`.
 ## Release
 
 1. Confirm that the vendor tarball matches the intended `reactive-md` release.
-   Editor 0.5.0 pairs with `reactive-md@0.12.0`. Update
+   Editor 0.5.1 pairs with `reactive-md@0.12.1`. Update
    `devDependencies.reactive-md` to its content-addressed filename and refresh
    the lockfile when preparing it.
 2. Run `npm run notices`. The Worker bundles engine code, so
@@ -189,7 +191,7 @@ the two READMEs, the two changelogs, `LICENSE` and `THIRD_PARTY_NOTICES.md`.
    engine workflow. Compare npm integrity with the pinned tarball. If the hashes
    differ, vendor the published artifact, refresh the lockfile and rerun the
    editor checks.
-5. Publish `reactive-md-editor@0.5.0` with the **Publish npm package** workflow and
+5. Publish `reactive-md-editor@0.5.1` with the **Publish npm package** workflow and
    `dist_tag=latest` for the stable release. The workflow confirms the pinned
    engine version and verifies that its lockfile integrity matches npm's
    published engine artifact before publishing a new editor version.

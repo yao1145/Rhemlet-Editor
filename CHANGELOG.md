@@ -2,6 +2,10 @@
 
 **English** · [中文](CHANGELOG-ch.md)
 
+## 0.5.1
+
+Requires `reactive-md@^0.12.1` and builds the analysis Worker from engine 0.12.1. The editor API is unchanged.
+
 ## 0.5.0 (2026-12-20)
 
 Requires `reactive-md@^0.12.0` and builds the analysis Worker from engine 0.12.0.
