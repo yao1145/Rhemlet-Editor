@@ -194,6 +194,16 @@ describe('analysis observer boundary',()=>{
     }
   });
 
+  it('keeps private analysis usable when Workers are unavailable',async()=>{
+    const host=document.createElement('div');document.body.append(host);hosts.push(host);
+    const root=createRoot(host);roots.push(root);
+    const source='<number bind="price" initial="2">\n\n{{ price }}';
+    const createAnalysisWorker=()=>{throw new Error('Workers disabled');};
+    await act(async()=>root.render(<ReactiveMarkdownCodeEditor value={source} onChange={()=>{}}
+      createAnalysisWorker={createAnalysisWorker}/>));
+    await vi.waitFor(()=>expect(host.querySelector('[data-binding-name="price"]')).not.toBeNull());
+  });
+
   it('forwards scheduler diagnostics and trace events to the observer prop',async()=>{
     const worker=fakeWorker();
     const observer=recordObserver();

@@ -1,6 +1,7 @@
 import {forwardRef,useEffect,useId,useImperativeHandle,useLayoutEffect,useMemo,useRef,useState} from 'react';
-import {LocalCompileScheduler,localCompileOptionsKey} from 'reactive-md';
-import type {AuthorAnalysis,Diagnostic} from 'reactive-md';
+import {localCompileOptionsKey} from 'reactive-md/compiler/session';
+import {emitLocalDiagnostic} from 'reactive-md/observability';
+import type {AuthorAnalysis,Diagnostic,LocalCompileScheduler} from 'reactive-md';
 import type {EditorSurface} from '../contracts/surface';
 import type {EditorEdit,EditorSelection,EditorViewMode} from '../contracts/types';
 import {EDITOR_CHROME_COPY} from '../localization/editor-i18n';
@@ -11,6 +12,7 @@ import {useCompactView} from '../mobile/use-compact-view';
 import {useCompactToolbarChrome} from '../mobile/compact-toolbar';
 import {mobileBarAttributes} from '../mobile/mobile-bar-attributes';
 import {AuthoringPanel} from '../authoring/source-authoring';
+import {loadPrivateAnalysis} from './analysis-loader';
 import {CodeEditorController,type ControllerOptions} from './controller';
 import type {EditorAuthorAnalysis,ReactiveMarkdownCodeEditorHandle,ReactiveMarkdownCodeEditorProps} from './types';
 import type {SourceChange} from './source-coordinates';
@@ -109,23 +111,35 @@ export const ReactiveMarkdownCodeEditor=forwardRef<ReactiveMarkdownCodeEditorHan
   const completionOwner=useMemo(()=>({}),[snapshot,props.sourceRevision,analysisOwner]);
   useLayoutEffect(()=>{
     if(!privateAnalysis)return;
-    const worker=new LocalCompileScheduler({
-      backend:props.analysisBackend,
-      createWorker:()=>latest.current.createAnalysisWorker?.() ?? (props.analysisBackend !== 'v2'
-        ? new Worker(new URL('./analysis-v3-worker.ts', import.meta.url), { type: 'module' })
-        : new Worker(new URL('./analysis-worker.ts', import.meta.url), { type: 'module' })),
-      includeAuthorAnalysis:true,shareResults:true,delay:20,
-      observer: latest.current.observer,
-      onResult(outcome){
-        const key=localCompileOptionsKey(outcome.options);
-        if(scheduled.current===live.current&&outcome.source===live.current.source&&key===keyRef.current){
-          setWorkerAnalysis({owner:analysisOwner,snapshot:live.current,source:outcome.source,optionsKey:key,
-            analysis:outcome.analysis??EMPTY,diagnostics:outcome.result.diagnostics});
-        }
-      },
+    let active=true,worker:LocalCompileScheduler|undefined;
+    // Hosts can provide analysis or turn authoring off. Neither path needs
+    // a scheduler, a compiler backend, or the private worker factory.
+    void loadPrivateAnalysis().then(({createPrivateAnalysis})=>{
+      if(!active)return;
+      worker=createPrivateAnalysis({
+        backend:props.analysisBackend,createWorker:latest.current.createAnalysisWorker,
+        includeAuthorAnalysis:true,shareResults:true,delay:20,observer:latest.current.observer,
+        onResult(outcome){
+          const key=localCompileOptionsKey(outcome.options);
+          if(active&&scheduled.current===live.current&&outcome.source===live.current.source&&key===keyRef.current){
+            setWorkerAnalysis({owner:analysisOwner,snapshot:live.current,source:outcome.source,optionsKey:key,
+              analysis:outcome.analysis??EMPTY,diagnostics:outcome.result.diagnostics});
+          }
+        },
+      });
+      // The source may have changed while the optional chunk was loading.
+      scheduler.current=worker;
+      scheduled.current=live.current;
+      worker.schedule(live.current.source,latest.current.compileOptions);
+    },()=>{
+      if(!active)return;
+      const issue:Diagnostic={code:'host.editor.analysis.unavailable',phase:'resource',severity:'warning',
+        message:'The private analysis module could not be loaded.',line:1,column:1,range:{start:0,end:0}};
+      emitLocalDiagnostic(latest.current.observer,issue);
+      setWorkerAnalysis({owner:analysisOwner,snapshot:live.current,source:live.current.source,
+        optionsKey:keyRef.current,analysis:EMPTY,diagnostics:[issue]});
     });
-    scheduler.current=worker;
-    return()=>{scheduler.current=null;scheduled.current=null;worker.dispose();};
+    return()=>{active=false;scheduler.current=null;scheduled.current=null;worker?.dispose();};
   },[privateAnalysis,analysisOwner]);
   useLayoutEffect(()=>{
     const worker=scheduler.current;

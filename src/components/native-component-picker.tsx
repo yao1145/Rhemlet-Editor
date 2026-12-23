@@ -10,7 +10,7 @@ import {
   type LocalComponentCatalogEntry,
   type LocalCompileOptions,
 } from 'reactive-md/authoring';
-import { localCompileOptionsKey } from 'reactive-md';
+import { localCompileOptionsKey } from 'reactive-md/compiler/session';
 import type { EditorEdit } from '../authoring/editor-commands';
 import { EDITOR_TOOLBAR_COPY } from '../localization/editor-i18n';
 import type { EditorSurface } from '../contracts/surface';
