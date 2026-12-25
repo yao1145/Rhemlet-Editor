@@ -27,7 +27,7 @@
 | `src/mobile/` | 窄屏适配。`mobile.css` 是移动层入口：引入 `toolbar-compact.css`，并保留其余按容器与视口触发的紧凑规则、行号槽与诊断标记、状态栏、编辑面板与分栏折叠规则、配对编辑器的页脚隐藏以及 `MobileDocBar` 样式。`toolbar-compact.css` 负责工具栏的全部紧凑尺寸、菜单定位与触摸规则。`compact-toolbar.tsx` 提供 `useCompactToolbarChrome()`；`compact-toolbar-copy.ts` 存放仅移动端使用的文案；`use-compact-view.ts` 在窄屏下收起分栏；`use-narrow-editor.ts` 跟踪编辑器容器宽度；`use-compact-menu-placement.ts` 把工具栏菜单限制在视口内；`breakpoints.ts` 是 760px 容器阈值、760px 视口查询与 400px 密度档在 JavaScript 中的唯一来源；`mobile-bar-attributes.ts` 标记与 `MobileDocBar` 配对的编辑器；`types.ts` 存放仅移动端的 `mobileBar` prop；`mobile-doc-bar.tsx` 是宿主可选的移动端文档栏。 |
 | `src/localization/` | `locale.tsx` 提供编辑器私有的语言上下文与 `useEditorLocale`。`editor-i18n.ts` 存放工具栏、视图栏和界面文案表。`source-authoring-copy.ts` 存放 authoring 面板的中英文文案。 |
 | `src/styles/` | `editor.css` 是样式汇总入口。它在 `.reactive-md-editor` 下定义主题变量，并用 `@import` 引入组件与编辑面板样式。 |
-| `src/codemirror/` | CodeMirror 集成。`ReactiveMarkdownCodeEditor.tsx` 是 React 外壳，也是唯一组合两层的地方：它调用 `useCompactView` 与 `useCompactToolbarChrome`，并把 `compact` 传给工具栏。`controller.ts` 持有 `EditorView`、历史记录、诊断与源码变更流程。`types.ts` 存放 props、handle 与 transaction 类型（包括可选的 `createCompletionWorker` 工厂），并用仅移动端的 `MobileEditorProps` 扩展公开 props。`source-coordinates.ts` 在 CM6 的 LF 文本与原始源码之间映射。`highlighting.ts` 定义语法高亮样式。`analysis-worker.ts` 启动本地编译 Worker，作为独立的浏览器资源。`source-assistance.ts` 提供 schema 驱动的补全、组件帮助与宏折叠，样式在 `source-assistance.css`；`completion-query.ts` 通过 `completion-worker.ts` 处理大文档的补全查询。`codemirror.css` 提供 CM6 区域样式。 |
+| `src/codemirror/` | CodeMirror 集成。`ReactiveMarkdownCodeEditor.tsx` 是 React 外壳，也是唯一组合两层的地方：它调用 `useCompactView` 与 `useCompactToolbarChrome`，并把 `compact` 传给工具栏。`controller.ts` 持有 `EditorView`、历史记录、诊断与源码变更流程。`types.ts` 存放 props、handle 与 transaction 类型（包括可选的 `createCompletionWorker` 工厂），并用仅移动端的 `MobileEditorProps` 扩展公开 props。`source-coordinates.ts` 在 CM6 的 LF 文本与原始源码之间映射。`highlighting.ts` 定义语法高亮样式。`analysis-loader.ts` 按需加载 `private-analysis.ts`，由它构建分析调度器并启动 `analysis-worker.ts`（`backend: 'v2'`）或 `analysis-v3-worker.ts`，两者都作为独立的浏览器资源输出。`source-assistance.ts` 提供 schema 驱动的补全、组件帮助与宏折叠，样式在 `source-assistance.css`；`completion-query.ts` 通过 `completion-worker.ts` 处理大文档的补全查询。`codemirror.css` 提供 CM6 区域样式。 |
 
 测试位于 `tests/`，直接引入源码模块；移动端测试位于 `tests/mobile/`。新增测试放入对应目录。
 
@@ -58,7 +58,7 @@
 
 组件样式与组件放在同一目录。汇总入口 `styles/editor.css` 引入这些文件并提供主题变量；`codemirror/codemirror.css` 负责 CM6 区域的样式。基础组件样式表不包含移动端钩子：移动层（`mobile/mobile.css`，并引入 `mobile/toolbar-compact.css`）经由 `src/library.ts` 与 `src/codemirror/library.ts` 在 `styles/editor.css` 之后加载。视图栏按钮的触摸目标尺寸来自基础样式表中的 `--control-height-lg` 变量，`touch-action` 由移动端样式表提供。所有选择器都限定在 `.reactive-md-editor` 或 `.rmd-cm6` 之下。
 
-`codemirror/analysis-worker.ts` 由 `ReactiveMarkdownCodeEditor.tsx` 中的 `new URL('./analysis-worker.ts', import.meta.url)` 引用。移动 Worker 时要与编辑器外壳一起移动，或更新这个 URL，因为构建会把它输出为独立的浏览器资源。`completion-query.ts` 以同样方式引用 `completion-worker.ts`，打包消费者检查会核对两个 Worker 产物。
+`codemirror/analysis-worker.ts` 与 `codemirror/analysis-v3-worker.ts` 由 `codemirror/private-analysis.ts` 中的 `new URL(..., import.meta.url)` 引用（分别对应 `v2` 与默认后端），并由 `analysis-loader.ts` 按需加载，使私有分析不进入编辑器首屏依赖图。移动这些模块时要与 `private-analysis.ts` 一起移动，或更新对应 URL，因为构建会把它们各自输出为独立的浏览器资源。`completion-query.ts` 以同样方式引用 `completion-worker.ts`，打包消费者检查会核对全部三个 Worker 产物。
 
 ## 分析可观察性
 
