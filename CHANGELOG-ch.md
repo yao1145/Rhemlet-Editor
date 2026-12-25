@@ -2,6 +2,15 @@
 
 **中文** · [English](CHANGELOG.md)
 
+## 0.5.2
+
+要求 `reactive-md@^0.12.2`，并使用引擎 0.12.2 构建分析 Worker。编辑器 API 不变。
+
+### 变更
+
+- 私有分析改为通过独立代码块按需加载。传入 `analysis` 或设置 `authoring={false}` 的宿主不会在初始包中加载私有调度器、编译后端或引擎根入口 SDK。代码块加载失败时，会向 `observer` 和编辑器诊断报告 `host.editor.analysis.unavailable` 警告诊断。
+- 分析 Worker 采用引擎 0.12.2 的内联 Base64 图片处理：图片数据与 Markdown 编译预算分离，Worker 编译复用源码快照，不再回传未变化的大型源码。
+
 ## 0.5.1
 
 要求 `reactive-md@^0.12.1`，并使用引擎 0.12.1 构建分析 Worker。编辑器 API 不变。

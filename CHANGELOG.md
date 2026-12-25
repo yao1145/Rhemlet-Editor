@@ -2,6 +2,15 @@
 
 **English** · [中文](CHANGELOG-ch.md)
 
+## 0.5.2
+
+Requires `reactive-md@^0.12.2` and builds the analysis Worker from engine 0.12.2. The editor API is unchanged.
+
+### Changed
+
+- Private analysis now loads on demand in a separate chunk. Hosts that pass `analysis` or set `authoring={false}` do not load the private scheduler, compiler backend or root engine SDK in the initial bundle. If the chunk fails to load, the editor reports a `host.editor.analysis.unavailable` warning diagnostic to `observer` and in editor diagnostics.
+- The analysis Worker handles inline Base64 images with engine 0.12.2: image payloads are separated from Markdown compilation budgets, and Worker compilation reuses the source snapshot instead of echoing an unchanged large source.
+
 ## 0.5.1
 
 Requires `reactive-md@^0.12.1` and builds the analysis Worker from engine 0.12.1. The editor API is unchanged.
