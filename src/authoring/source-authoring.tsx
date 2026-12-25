@@ -23,7 +23,7 @@ import {
   completeLocalSource,
   formatLocalSource,
   renameLocalBinding,
-} from 'reactive-md';
+} from 'reactive-md/authoring';
 import type { LocalCompileOptions, LocalDocument, SourceRange } from 'reactive-md';
 import type { EditorEdit, EditorSelection } from '../contracts/types';
 import { useEditorLocale } from '../localization/locale';

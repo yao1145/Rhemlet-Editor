@@ -97,6 +97,24 @@ window.Editor = ReactiveMarkdownEditor;
 const bundle = await build({ root: consumer, configFile: false, logLevel: 'error',
   base: '/nested/', publicDir: false, build: { write: false, assetsInlineLimit: 0,
     rolldownOptions: { input: join(consumer, 'editor.mjs') } } });
+// Only the host-owned analysis path is needed before an editor can accept
+// input. Its static module graph must exclude the private scheduler and root
+// SDK, even though both must still ship and work when requested.
+const outputChunks=new Map(bundle.output.filter(item=>item.type==='chunk').map(item=>[item.fileName,item]));
+const eager=new Set();
+function visitEager(name) {
+  const chunk=outputChunks.get(name);
+  if(!chunk || eager.has(name))return;
+  eager.add(name);
+  for(const dep of chunk.imports)visitEager(dep);
+}
+for(const [name,chunk] of outputChunks)if(chunk.isEntry)visitEager(name);
+assert.ok(eager.size, 'Installed editor has no entry chunk');
+const eagerModules=[...eager].flatMap(name=>Object.keys(outputChunks.get(name).modules));
+assert.ok(!eagerModules.some(id=>/\/reactive-md\/dist-library\/reactive-md\.js$/.test(id.replaceAll('\\','/'))), 'Root engine eagerly included by editor');
+const privateAsset=/[/\\]private-analysis[-.][^/\\]*\.js$/;
+assert.ok([...outputChunks.values()].some(c=>Object.keys(c.modules).some(id=>privateAsset.test(id))), 'Missing lazily discoverable private analysis');
+assert.ok(!eagerModules.some(id=>privateAsset.test(id)), 'Private scheduler eagerly loaded by editor');
 const assets=readdirSync(join(root,'dist/assets'));
 for(const prefix of ['analysis-worker','analysis-v3-worker','completion-worker']) {
   const name=assets.find(file=>file.startsWith(prefix) && file.endsWith('.js'));
