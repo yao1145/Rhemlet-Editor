@@ -3,8 +3,8 @@ import { completionStatus, currentCompletions, startCompletion } from '@codemirr
 import { foldable } from '@codemirror/language';
 import { forEachDiagnostic } from '@codemirror/lint';
 import { activateHover, runScopeHandlers } from '@codemirror/view';
-import { analyzeLocalSource, createLocalAuthoringLookup } from 'reactive-md/authoring';
-import { createLocalConfig, defineLocalTheme } from 'reactive-md/sdk';
+import { analyzeLocalSource, createLocalAuthoringLookup } from '@rhemlet/engine/authoring';
+import { createLocalConfig, defineLocalTheme } from '@rhemlet/engine/sdk';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { CompletionRequest, CompletionResponse } from '../src/codemirror/completion-query';
 import { CodeEditorController, type ControllerOptions } from '../src/codemirror/controller';
@@ -154,7 +154,7 @@ describe('CodeEditorController', () => {
 
   it('folds an analyzed macro body without including its opening or closing tags', () => {
     const source = [
-      '<!-- reactive-md: local-draft-4 + macros -->', '<macro name="room">',
+      '<!-- rhemlet: local-draft-4 + macros -->', '<macro name="room">',
       'Ordinary text', '</macro>', '<use macro="room">',
     ].join('\r\n');
     const { controller } = create(source, { authoring: true });
@@ -166,7 +166,7 @@ describe('CodeEditorController', () => {
   });
 
   it('keeps analyzed decorations through an edit and clears them on an empty update', () => {
-    const source = ['<!-- reactive-md: local-draft-4 + macros -->', '<macro name="room">', 'Text', '</macro>'].join('\r\n');
+    const source = ['<!-- rhemlet: local-draft-4 + macros -->', '<macro name="room">', 'Text', '</macro>'].join('\r\n');
     const { controller } = create(source, { authoring: true });
     controller.setAnalysis(analyzeLocalSource(source), source);
     const tokens = () => controller.view.dom.querySelectorAll('.author-token').length;
@@ -178,7 +178,7 @@ describe('CodeEditorController', () => {
   });
 
   it('maps retained decorations through edits and drops tokens the edit touched', () => {
-    const comment = '<!-- reactive-md: local-draft-4 + macros -->';
+    const comment = '<!-- rhemlet: local-draft-4 + macros -->';
     const source = [comment, '<macro name="room">', 'Text', '</macro>'].join('\r\n');
     const { controller } = create(source, { authoring: true });
     controller.setAnalysis(analyzeLocalSource(source), source);
@@ -229,7 +229,7 @@ describe('CodeEditorController', () => {
 
   it('ranks macro inputs before optional output bindings', async () => {
     const source = [
-      '<!-- reactive-md: local-draft-4 + macros -->', '',
+      '<!-- rhemlet: local-draft-4 + macros -->', '',
       '<macro name="seat" params="title" outputs="count">',
       '<number bind="count" label="{{title}}">', '</macro>', '', '<use macro="seat"',
     ].join('\n');
@@ -308,15 +308,15 @@ describe('CodeEditorController', () => {
     const { controller } = create(source, { locale: 'zh', readOnly: true });
     controller.setAnalysis(analyzeLocalSource(source), source);
     activateHover(controller.view, 3, 1);
-    expect(document.querySelector('.rmd-component-hover')).toBeNull();
+    expect(document.querySelector('.rhm-component-hover')).toBeNull();
     activateHover(controller.view, 11, 1);
-    await vi.waitFor(() => expect(document.querySelector('.rmd-component-hover')?.textContent ?? '').toContain('函数曲线'));
-    const help = document.querySelector('.rmd-component-hover')!;
+    await vi.waitFor(() => expect(document.querySelector('.rhm-component-hover')?.textContent ?? '').toContain('函数曲线'));
+    const help = document.querySelector('.rhm-component-hover')!;
     expect(help.textContent).toContain('x-label');
     expect(help.textContent).toContain('200');
     expect([...help.querySelectorAll('h4')].map(heading => heading.textContent)).toEqual(['可选属性']);
     controller.setExternal('ordinary text');
-    expect(document.querySelector('.rmd-component-hover')).toBeNull();
+    expect(document.querySelector('.rhm-component-hover')).toBeNull();
   });
 
   it('lists required and optional properties in separate hover groups', async () => {
@@ -324,9 +324,9 @@ describe('CodeEditorController', () => {
     const { controller } = create(source);
     controller.setAnalysis(analyzeLocalSource(source), source);
     activateHover(controller.view, 2, 1);
-    await vi.waitFor(() => expect(document.querySelector('.rmd-component-hover')).not.toBeNull());
+    await vi.waitFor(() => expect(document.querySelector('.rhm-component-hover')).not.toBeNull());
 
-    const groups = [...document.querySelectorAll('.rmd-component-hover section')];
+    const groups = [...document.querySelectorAll('.rhm-component-hover section')];
     expect(groups.map(group => group.querySelector('h4')?.textContent)).toEqual(['Required attributes', 'Optional attributes']);
     expect([...groups[0].querySelectorAll('dt')].map(term => term.textContent)).toEqual(['label', 'value']);
     expect([...groups[1].querySelectorAll('dt')].map(term => term.textContent)).toContain('max');
@@ -339,7 +339,7 @@ describe('CodeEditorController', () => {
     const { controller } = create(source, { compileOptions });
     controller.setAnalysis(analyzeLocalSource(source, compileOptions), source);
     activateHover(controller.view, source.indexOf('<text') + 2, 1);
-    await vi.waitFor(() => expect(document.querySelector('.rmd-component-hover')?.textContent).toContain('sans | serif | mono | brand | display'));
+    await vi.waitFor(() => expect(document.querySelector('.rhm-component-hover')?.textContent).toContain('sans | serif | mono | brand | display'));
   });
 
   it('applies an edit and reports the raw-source change', () => {
@@ -387,7 +387,7 @@ describe('CodeEditorController', () => {
     for (const [pos, severity, label, message] of [[2, 'error', '错误', 'Unclosed block'], [8, 'warning', '警告', 'Spacing hint']] as const) {
       activateHover(controller.view, pos, 1);
       const row = () => document.querySelector('.cm-tooltip-lint > .cm-diagnostic-' + severity);
-      await vi.waitFor(() => expect(row()?.querySelector('.rmd-diagnostic-severity')?.textContent).toBe(label));
+      await vi.waitFor(() => expect(row()?.querySelector('.rhm-diagnostic-severity')?.textContent).toBe(label));
       expect(row()?.querySelector('.cm-diagnosticText > span:last-child')?.textContent).toBe(message);
     }
   });

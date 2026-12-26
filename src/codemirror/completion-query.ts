@@ -1,4 +1,4 @@
-﻿import { completeLocalSource, type LocalCompileOptions } from 'reactive-md/authoring';
+﻿import { completeLocalSource, type LocalCompileOptions } from '@rhemlet/engine/authoring';
 
 type CompletionItems = import('../contracts/authoring').AuthorCompletion[];
 export interface CompletionRequest { id: number; source: string; offset: number; options?: LocalCompileOptions }

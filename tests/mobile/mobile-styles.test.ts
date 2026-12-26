@@ -24,7 +24,7 @@ describe('mobile stylesheet', () => {
 
   it('scopes footer suppression to the paired editor instance', () => {
     const block = mobile.slice(mobile.indexOf('@media (max-width: 760px) {', mobile.indexOf('data-mobile-bar')));
-    expect(mobile).toContain('.reactive-md-editor[data-mobile-bar] .editor-status-bar');
+    expect(mobile).toContain('.rhemlet-editor[data-mobile-bar] .editor-status-bar');
     expect(mobile).not.toContain(':root:has(');
     expect(block).toBeTruthy();
   });
@@ -90,7 +90,7 @@ describe('mobile stylesheet', () => {
     // mobile.css stays the entry point and pulls the toolbar rules in.
     expect(mobile).toContain("@import './toolbar-compact.css';");
     expect(mobile.indexOf("@import './toolbar-compact.css';")).toBeLessThan(
-      mobile.indexOf('.reactive-md-editor'),
+      mobile.indexOf('.rhemlet-editor'),
     );
 
     // Compact labels, the overflow menu and the id-based hiding all live here.

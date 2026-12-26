@@ -1,4 +1,4 @@
-import type { SourceRange } from 'reactive-md';
+import type { SourceRange } from '@rhemlet/engine';
 import type { AuthorBinding } from '../contracts/authoring';
 
 export const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), max);

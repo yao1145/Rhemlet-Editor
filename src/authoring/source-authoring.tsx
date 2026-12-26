@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useId,useMemo,useRef,useState,type ButtonHTMLAttributes,type KeyboardEvent as ReactKeyboardEvent} from 'react';
-import {completeLocalSource,formatLocalSource,renameLocalBinding,type Diagnostic} from 'reactive-md/authoring';
-import type {LocalCompileOptions,LocalDocument,SourceRange} from 'reactive-md';
+import {completeLocalSource,formatLocalSource,renameLocalBinding,type Diagnostic} from '@rhemlet/engine/authoring';
+import type {LocalCompileOptions,LocalDocument,SourceRange} from '@rhemlet/engine';
 import type {AuthorAnalysis,AuthorCompletion} from '../contracts/authoring';
 import type {EditorSurface} from '../contracts/surface';
 import type {EditorEdit} from '../contracts/types';
@@ -209,7 +209,7 @@ export function AuthoringPanel({
           </ActionButton>
         ))}
       </div>
-      <p className="reactive-md-editor-sr-only" aria-live="polite">{activeCompletion?`${kindLabel(activeCompletion.kind)} ${activeCompletion.label}`:''}</p>
+      <p className="rhemlet-editor-sr-only" aria-live="polite">{activeCompletion?`${kindLabel(activeCompletion.kind)} ${activeCompletion.label}`:''}</p>
     </div>:null}
 
     <div className="authoring-body">

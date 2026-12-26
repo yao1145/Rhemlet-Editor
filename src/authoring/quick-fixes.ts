@@ -1,4 +1,4 @@
-import { analyzeLocalSource, type AuthorQuickFix, type Diagnostic, type LocalCompileOptions } from 'reactive-md/authoring';
+import { analyzeLocalSource, type AuthorQuickFix, type Diagnostic, type LocalCompileOptions } from '@rhemlet/engine/authoring';
 import type { EditorEdit, EditorLocale } from '../contracts/types';
 import { AUTHORING_COPY } from '../localization/source-authoring-copy';
 import { localQuickFixForDiagnostic } from './language-services';

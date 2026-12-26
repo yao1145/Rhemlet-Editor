@@ -1,7 +1,7 @@
 import type {EditorImageInsertRequest,ReactiveMarkdownEditorProps,EditorSelection,EditorViewMode} from '../contracts/types';
 import type {MobileEditorProps} from '../mobile/types';
-import type {AuthorAnalysis,Diagnostic,SourceRange} from 'reactive-md';
-import type {LocalObserver} from 'reactive-md/observability';
+import type {AuthorAnalysis,Diagnostic,SourceRange} from '@rhemlet/engine';
+import type {LocalObserver} from '@rhemlet/engine/observability';
 import type {SourceChange} from './source-coordinates';
 
 export interface EditorTransaction {

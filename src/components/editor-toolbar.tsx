@@ -1,5 +1,5 @@
 /**
- * Editor toolbar for the Reactive MD editor.
+ * Editor toolbar for the Rhemlet editor.
  *
  * Reads the source surface and returns pure `EditorEdit` results to the host,
  * which owns history, focus restoration, and the controlled value.
@@ -14,7 +14,7 @@ import {
   insertCodeBlock, insertDivider, insertImage, insertLink, insertTable, insertText,
   outdentSelection, readFormatState, type EditorEdit, type EditorFormatState,
 } from '../authoring/editor-commands';
-import type { LocalCompileOptions } from 'reactive-md/authoring';
+import type { LocalCompileOptions } from '@rhemlet/engine/authoring';
 import { useEditorLocale } from '../localization/locale';
 import { EDITOR_TOOLBAR_COPY } from '../localization/editor-i18n';
 import type { EditorImageInsertRequest, EditorLocale } from '../contracts/types';

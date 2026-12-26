@@ -1,11 +1,11 @@
-/* Standalone desktop stylesheet for the Reactive MD source editor.
-   Nested under `.reactive-md-editor`; narrow-screen rules load afterward from `mobile/`. */
+/* Standalone desktop stylesheet for the Rhemlet source editor.
+   Nested under `.rhemlet-editor`; narrow-screen rules load afterward from `mobile/`. */
 
 @import '../components/editor-toolbar.css';
 @import '../authoring/source-authoring.css';
 @import '../components/editor-view-bar.css';
 
-.reactive-md-editor {
+.rhemlet-editor {
   color-scheme: light;
   --surface: light-dark(#ffffff, #1b1b1d);
   --surface-subtle: light-dark(#f7f7f5, #202022);
@@ -92,7 +92,7 @@
     }
   }
 
-  .reactive-md-editor-sr-only {
+  .rhemlet-editor-sr-only {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -158,7 +158,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .reactive-md-editor[data-editor-theme="auto"] {
+  .rhemlet-editor[data-editor-theme="auto"] {
     color-scheme: dark;
     --_hover-mix: 8%;
     --_active-mix: 12%;

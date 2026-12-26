@@ -1,6 +1,6 @@
 /** The engine owns authoring data; the editor supplies its presentation. */
-import type { AuthorCompletion as LegacyCompletion } from 'reactive-md/authoring';
-export type { AuthorToken, AuthorBinding, AuthorAnalysis } from 'reactive-md/authoring';
+import type { AuthorCompletion as LegacyCompletion } from '@rhemlet/engine/authoring';
+export type { AuthorToken, AuthorBinding, AuthorAnalysis } from '@rhemlet/engine/authoring';
 
 // Keep emitted editor types consumable with a 0.11.x engine that does not
 // name function completions. Older JS peers ignore the extra options argument.

@@ -32,7 +32,7 @@ const packages = [...visited.values()].sort((a, b) => `${a.name}@${a.version}`.l
 const notice = [
   '# Third-party notices',
   '',
-  'Reactive MD Editor bundles CodeMirror and supporting language packages. Its Worker bundles the ReactiveMD engine; the engine notices are copied below.',
+  'Rhemlet Editor bundles CodeMirror and supporting language packages. Its Worker bundles the Rhemlet engine; the engine notices are copied below.',
   '',
   'Regenerate after dependency updates with `node scripts/generate-notices.mjs`.',
   '',

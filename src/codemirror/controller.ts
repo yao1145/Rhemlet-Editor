@@ -6,7 +6,7 @@ import {markdown} from '@codemirror/lang-markdown';
 import {searchKeymap} from '@codemirror/search';
 import {diagnosticCount,lintGutter,setDiagnostics,setDiagnosticsEffect} from '@codemirror/lint';
 import {closeCompletion} from '@codemirror/autocomplete';
-import type {AuthorAnalysis,Diagnostic,LocalCompileOptions} from 'reactive-md';
+import type {AuthorAnalysis,Diagnostic,LocalCompileOptions} from '@rhemlet/engine';
 import {localQuickFixForDiagnostic} from '../authoring/language-services';
 import {quickFixLabel,verifiedQuickFix} from '../authoring/quick-fixes';
 import type {EditorSurface} from '../contracts/surface';
@@ -54,7 +54,7 @@ function difference(before:string,after:string):SourceChange[]{
 }
 // A single splice is an edit unless it replaces most of both documents.
 const related=(before:string,after:string,c:SourceChange)=>c.to-c.from<=before.length/2||c.insert.length<=after.length/2;
-const toolbarTarget=(view:EditorView)=>view.dom.closest('.reactive-md-editor')?.querySelector<HTMLButtonElement>('.editor-toolbar [tabindex="0"]:not(:disabled)');
+const toolbarTarget=(view:EditorView)=>view.dom.closest('.rhemlet-editor')?.querySelector<HTMLButtonElement>('.editor-toolbar [tabindex="0"]:not(:disabled)');
 
 // Keep prior marks only away from edited ranges while newer analysis is pending.
 function retainUnchanged(decorations:DecorationSet,update:ViewUpdate):DecorationSet{
@@ -66,7 +66,7 @@ function retainUnchanged(decorations:DecorationSet,update:ViewUpdate):Decoration
 function renderDiagnosticMessage(view:EditorView,model:SourceCoordinates,locale:EditorLocale,diagnostic:Diagnostic):DocumentFragment{
   const doc=view.dom.ownerDocument,content=doc.createDocumentFragment();
   content.append(
-    createEl(doc,'span','rmd-diagnostic-severity',AUTHORING_COPY[locale].diagnosticSeverity[diagnostic.severity]),
+    createEl(doc,'span','rhm-diagnostic-severity',AUTHORING_COPY[locale].diagnosticSeverity[diagnostic.severity]),
     createEl(doc,'span',undefined,diagnostic.message),
   );
   if(diagnostic.relatedRanges?.length){

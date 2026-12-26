@@ -1,4 +1,4 @@
-import {completeLocalSource} from 'reactive-md/authoring';
+import {completeLocalSource} from '@rhemlet/engine/authoring';
 import type {CompletionRequest,CompletionResponse} from './completion-query';
 
 globalThis.onmessage = ({data}:MessageEvent<CompletionRequest>) => {

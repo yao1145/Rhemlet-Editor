@@ -1,4 +1,4 @@
-/** Public entry for the Reactive MD source editor (no CSS side-effect import). */
+/** Public entry for the Rhemlet source editor (no CSS side-effect import). */
 export {
   ReactiveMarkdownCodeEditor as ReactiveMarkdownEditor,
   ReactiveMarkdownCodeEditor,

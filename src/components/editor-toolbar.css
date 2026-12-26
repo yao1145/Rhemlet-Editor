@@ -1,7 +1,7 @@
 /* Flush source editor toolbar (desktop only; compact/touch rules live in
-   `src/mobile/toolbar-compact.css`). Scoped under `.reactive-md-editor`. */
+   `src/mobile/toolbar-compact.css`). Scoped under `.rhemlet-editor`. */
 
-.reactive-md-editor {
+.rhemlet-editor {
   .editor-toolbar {
     --editor-toolbar-bg: var(--surface-subtle);
     --editor-toolbar-bg-deep: var(--surface);

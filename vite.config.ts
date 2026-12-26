@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
 
 const entry = (path: string) => fileURLToPath(new URL(path, import.meta.url));
-const external = [/^reactive-md(\/|$)/, 'react', 'react-dom', /^react\//];
+const external = [/^@rhemlet\/engine(?:\/|$)/, 'react', 'react-dom', /^react\//];
 
 /** Entries share one CodeMirror chunk; the engine stays external. */
 export default defineConfig({

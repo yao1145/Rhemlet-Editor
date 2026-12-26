@@ -1,12 +1,13 @@
 {
-  "name": "reactive-md-editor",
+  "name": "@rhemlet/editor",
   "version": "0.5.2",
-  "description": "CodeMirror 6 source editor for Reactive MD documents.",
+  "description": "CodeMirror 6 source editor for Rhemlet documents.",
   "keywords": [
     "markdown",
     "editor",
     "codemirror",
     "reactive",
+    "rhemlet",
     "react"
   ],
   "license": "MIT",
@@ -59,7 +60,7 @@
   "peerDependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "reactive-md": "^0.12.2"
+    "@rhemlet/engine": "^0.12.2"
   },
   "peerDependenciesMeta": {
     "react-dom": {
@@ -82,17 +83,17 @@
     "jsdom": "26.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "reactive-md": "file:vendor/reactive-md-0.12.2-5580eb1a3d5c.tgz",
+    "@rhemlet/engine": "file:vendor/rhemlet-engine-0.12.2-c6d718a3184e.tgz",
     "typescript": "7.0.2",
     "vite": "8.3.5",
     "vitest": "5.0.5"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/yao1145/ReactiveMD-Editor.git"
+    "url": "git+https://github.com/yao1145/Rhemlet-Editor.git"
   },
-  "homepage": "https://github.com/yao1145/ReactiveMD-Editor#readme",
+  "homepage": "https://github.com/yao1145/Rhemlet-Editor#readme",
   "bugs": {
-    "url": "https://github.com/yao1145/ReactiveMD-Editor/issues"
+    "url": "https://github.com/yao1145/Rhemlet-Editor/issues"
   }
 }

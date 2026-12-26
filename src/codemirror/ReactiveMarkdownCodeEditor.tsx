@@ -1,7 +1,7 @@
 import {forwardRef,useEffect,useId,useImperativeHandle,useLayoutEffect,useMemo,useRef,useState} from 'react';
-import {localCompileOptionsKey} from 'reactive-md/compiler/session';
-import {emitLocalDiagnostic} from 'reactive-md/observability';
-import type {AuthorAnalysis,Diagnostic,LocalCompileScheduler} from 'reactive-md';
+import {localCompileOptionsKey} from '@rhemlet/engine/compiler/session';
+import {emitLocalDiagnostic} from '@rhemlet/engine/observability';
+import type {AuthorAnalysis,Diagnostic,LocalCompileScheduler} from '@rhemlet/engine';
 import {AuthoringPanel} from '../authoring/source-authoring';
 import {EditorToolbar} from '../components/editor-toolbar';
 import {EditorViewBar} from '../components/editor-view-bar';
@@ -24,7 +24,7 @@ const cssSize=(size:number|string)=>typeof size==='number'?`${size}px`:size;
 export const ReactiveMarkdownCodeEditor=forwardRef<ReactiveMarkdownCodeEditorHandle,ReactiveMarkdownCodeEditorProps>(function ReactiveMarkdownCodeEditor(props,ref){
   const {value,locale='en',theme='auto',preview,viewMode,defaultViewMode='edit',height=560,minHeight=280,
     readOnly=false,disabled=false,toolbar=true,authoring=true,mobileBar=false}=props;
-  const generatedId=useId(),id=props.id??`reactive-md-code-editor-${generatedId.replace(/:/g,'')}`;
+  const generatedId=useId(),id=props.id??`rhemlet-code-editor-${generatedId.replace(/:/g,'')}`;
   const copy=EDITOR_CHROME_COPY[locale];
   const frame=useRef<HTMLDivElement>(null),host=useRef<HTMLDivElement>(null),controller=useRef<CodeEditorController|null>(null);
   const latest=useRef(props);latest.current=props;
@@ -153,7 +153,7 @@ export const ReactiveMarkdownCodeEditor=forwardRef<ReactiveMarkdownCodeEditorHan
   useLayoutEffect(()=>{if(currentView!=='preview')controller.current?.view.requestMeasure();},[currentView]);
   const changeView=(mode:EditorViewMode)=>{if(viewMode===undefined)setInternalView(mode);props.onViewModeChange?.(mode);};
   const locked=readOnly||disabled;
-  return <EditorLocaleProvider locale={locale}><div className={`reactive-md-editor rmd-cm6${props.className?` ${props.className}`:''}`}
+  return <EditorLocaleProvider locale={locale}><div className={`rhemlet-editor rhm-cm6${props.className?` ${props.className}`:''}`}
     data-editor-theme={theme} {...mobileBarAttributes(mobileBar)} lang={locale==='zh'?'zh-CN':'en'} style={props.style} role="group" aria-label={copy.region} aria-disabled={locked||undefined} inert={disabled||undefined}>
     <div className="editor-frame" ref={frame} data-editor-view={currentView} style={{height:cssSize(height),minHeight:cssSize(minHeight)}}>
       {toolbar?<EditorToolbar editorSurface={surface} onEdit={applyEdit} onUndo={()=>controller.current?.undo()} onRedo={()=>controller.current?.redo()}
@@ -161,7 +161,7 @@ export const ReactiveMarkdownCodeEditor=forwardRef<ReactiveMarkdownCodeEditorHan
         compileOptions={props.compileOptions} leading={props.toolbarLeading} status={props.toolbarStatus} compact={compactToolbar}/>:null}
       <div className="editor-workspace" data-view={currentView}>
         <div id={`${id}-source`} hidden={currentView==='preview'} className={`editor-shell${status.composing?' is-composing':''}`}>
-          <div className="rmd-cm6-host" ref={host}/>
+          <div className="rhm-cm6-host" ref={host}/>
         </div>
         {hasPreview?<div id={`${id}-preview`} className="editor-preview" role="region" aria-label={copy.previewRegion} hidden={currentView==='edit'}>{preview}</div>:null}
       </div>

@@ -5,12 +5,12 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { currentCompletions, startCompletion } from '@codemirror/autocomplete';
 import { forEachDiagnostic, type Action } from '@codemirror/lint';
 import { EditorView, runScopeHandlers } from '@codemirror/view';
-import { localCompileOptionsKey } from 'reactive-md';
-import * as authoring from 'reactive-md/authoring';
+import { localCompileOptionsKey } from '@rhemlet/engine';
+import * as authoring from '@rhemlet/engine/authoring';
 import {
   LOCAL_DOCUMENT_EXPRESSIONS_PROTOCOL_V2,
   negotiateLocalDocumentExpressions,
-} from 'reactive-md/sdk';
+} from '@rhemlet/engine/sdk';
 import { ReactiveMarkdownEditor, type EditorTransaction, type ReactiveMarkdownEditorHandle } from '../src';
 import { completionWorkerThreshold, type CompletionRequest, type CompletionResponse } from '../src/codemirror/completion-query';
 import { CodeEditorController, type ControllerOptions } from '../src/codemirror/controller';
@@ -20,7 +20,7 @@ import { EditorToolbar } from '../src/components/editor-toolbar';
 import type { EditorSurface } from '../src/contracts/surface';
 import type { EditorImageInsertRequest, EditorSelection } from '../src/contracts/types';
 
-vi.mock(import('reactive-md/authoring'), async importOriginal => {
+vi.mock(import('@rhemlet/engine/authoring'), async importOriginal => {
   const engine = await importOriginal();
   return {
     ...engine,
@@ -196,7 +196,7 @@ describe('CodeMirror document function authoring', () => {
     await render(source, 'A', 'zh');
     await act(async () => ref.current!.focus({ start: source.length, end: source.length }));
     expect(host.querySelector('[data-function="discount"]')?.textContent).toContain('宿主函数');
-    await vi.waitFor(() => expect(host.querySelector('.rmd-function-signature strong')?.textContent).toBe('rate: number'));
+    await vi.waitFor(() => expect(host.querySelector('.rhm-function-signature strong')?.textContent).toBe('rate: number'));
     const locations = host.querySelectorAll<HTMLButtonElement>('[data-function-location]');
     expect(locations).toHaveLength(2);
     await act(async () => locations[0].click());
@@ -208,7 +208,7 @@ describe('CodeMirror document function authoring', () => {
     const source = prefix + '{{ discount(price, ra';
     const view = await render(source);
     await act(async () => ref.current!.focus({ start: source.length, end: source.length }));
-    await vi.waitFor(() => expect(host.querySelector('.rmd-function-signature strong')?.textContent).toBe('rate: number'));
+    await vi.waitFor(() => expect(host.querySelector('.rhm-function-signature strong')?.textContent).toBe('rate: number'));
     await act(async () => host.querySelector<HTMLButtonElement>('[data-authoring-action="suggest"]')!.click());
     expect(host.querySelector('.authoring-completion-label')?.textContent).toBe('rate');
     await act(async () => { startCompletion(view); });
@@ -220,12 +220,12 @@ describe('CodeMirror document function authoring', () => {
     const end = view.state.doc.length;
     await render(source, 'A', 'en', true);
     expect(host.querySelector('.authoring-completion')).toBeNull();
-    await vi.waitFor(() => expect(host.querySelector('.rmd-function-signature')).toBeNull());
+    await vi.waitFor(() => expect(host.querySelector('.rhm-function-signature')).toBeNull());
     await act(async () => { if (typeof completion.apply === 'function') completion.apply(view, completion, end - 2, end); });
     expect(ref.current!.getSource()).toBe(source);
     expect(transactions).toHaveLength(0);
     await render(source);
-    await vi.waitFor(() => expect(host.querySelector('.rmd-function-signature strong')?.textContent).toBe('rate: number'));
+    await vi.waitFor(() => expect(host.querySelector('.rhm-function-signature strong')?.textContent).toBe('rate: number'));
   });
 
   it('does not finish a deferred scroll after the host has selected another revision', async () => {

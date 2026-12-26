@@ -12,12 +12,12 @@ import {
   type Diagnostic,
   type LocalCompileOptions,
   type LocalCompileWorker,
-} from 'reactive-md';
+} from '@rhemlet/engine';
 import {
   createLocalComponentCatalogForOptions,
   insertLocalComponentFromOptions,
-} from 'reactive-md/authoring';
-import type { LocalObserver, LocalTraceEvent } from 'reactive-md/observability';
+} from '@rhemlet/engine/authoring';
+import type { LocalObserver, LocalTraceEvent } from '@rhemlet/engine/observability';
 import type { EditorAuthorAnalysis, ReactiveMarkdownCodeEditorHandle } from '../src';
 import { bindingAtOffset } from '../src/authoring/source-selection';
 import { ReactiveMarkdownCodeEditor } from '../src/codemirror/ReactiveMarkdownCodeEditor';
@@ -395,7 +395,7 @@ describe('document capabilities at the editor boundary', () => {
     expect(new Set(CASES.map(option => localCompileOptionsKey(option))).size).toBe(8);
   });
 
-  it('keeps RMD components, bindings and binding completion under every switch combination', () => {
+  it('keeps Rhemlet components, bindings and binding completion under every switch combination', () => {
     const bindingOffset = MIXED.indexOf('{{ people }}') + '{{ peo'.length;
     const tagOffset = MIXED.indexOf('<slider') + '<sli'.length;
     for (const options of [...CASES, undefined] as (LocalCompileOptions | undefined)[]) {

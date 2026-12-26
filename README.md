@@ -1,19 +1,19 @@
-# reactive-md-editor
+# @rhemlet/editor
 
 **English** · [中文](README-ch.md)
 
-CodeMirror 6 source editor for Reactive MD documents. It renders the Markdown
+CodeMirror 6 source editor for Rhemlet documents. It renders the Markdown
 source with syntax highlighting, a formatting toolbar, authoring aids and an
 optional preview slot.
 
-`reactive-md-editor@0.5.2` pairs with `reactive-md@0.12.2` and declares the engine peer `^0.12.2`.
+`@rhemlet/editor@0.5.2` pairs with `@rhemlet/engine@0.12.2` and declares the engine peer `^0.12.2`.
 
 ## Install
 
 Install the editor and its engine together.
 
 ```bash
-npm install reactive-md-editor@0.5.2 reactive-md@0.12.2 react@^19.0.0 react-dom@^19.0.0
+npm install @rhemlet/editor@0.5.2 @rhemlet/engine@0.12.2 react@^19.0.0 react-dom@^19.0.0
 ```
 
 React 19 is required, `react-dom` is an optional
@@ -24,19 +24,19 @@ The editor bundles CodeMirror into its output, and CodeMirror packages are devel
 ## Support
 
 The engine repository maintains the cross-package
-[support matrix](https://github.com/yao1145/ReactiveMD/blob/main/docs/compatibility/support-matrix-en.md)
+[support matrix](https://github.com/yao1145/Rhemlet/blob/main/docs/compatibility/support-matrix-en.md)
 and its verification commands. This package's checks supply the evidence listed
 there, and support status is verified by running them locally.
 
 The engine and editor share a
-[stable public API contract](https://github.com/yao1145/ReactiveMD/blob/main/docs/compatibility/api-stability-en.md)
-and a [deprecation and migration policy](https://github.com/yao1145/ReactiveMD/blob/main/docs/compatibility/deprecation-en.md).
+[stable public API contract](https://github.com/yao1145/Rhemlet/blob/main/docs/compatibility/api-stability-en.md)
+and a [deprecation and migration policy](https://github.com/yao1145/Rhemlet/blob/main/docs/compatibility/deprecation-en.md).
 
 ## Use
 
 ```tsx
-import { ReactiveMarkdownEditor } from 'reactive-md-editor';
-import 'reactive-md-editor/styles.css';
+import { ReactiveMarkdownEditor } from '@rhemlet/editor';
+import '@rhemlet/editor/styles.css';
 
 export function Editor({ value, onChange }: { value: string; onChange(value: string): void }) {
   return (
@@ -81,20 +81,20 @@ Version 0.5.2 builds the analysis Worker from engine 0.12.2, loads private analy
 
 | Specifier | Contents |
 | --- | --- |
-| `reactive-md-editor` | Editor component and its types |
-| `reactive-md-editor/codemirror` | Same component under the migration specifier |
-| `reactive-md-editor/commands` | DOM-free Markdown toolbar commands |
-| `reactive-md-editor/styles.css` | Component and CodeMirror styles |
-| `reactive-md-editor/codemirror/styles.css` | Alias of the same stylesheet |
+| `@rhemlet/editor` | Editor component and its types |
+| `@rhemlet/editor/codemirror` | Same component under the migration specifier |
+| `@rhemlet/editor/commands` | DOM-free Markdown toolbar commands |
+| `@rhemlet/editor/styles.css` | Component and CodeMirror styles |
+| `@rhemlet/editor/codemirror/styles.css` | Alias of the same stylesheet |
 
-`reactive-md-editor/commands` re-exports the engine's `reactive-md/authoring`
+`@rhemlet/editor/commands` re-exports the engine's `@rhemlet/engine/authoring`
 commands, so hosts can import the pure text transformations without the React
 component tree.
 
-## Migrating from `reactive-md/editor`
+## Migrating from `@rhemlet/engine/editor`
 
 The editor now lives in its own package. Move the import, install
-`reactive-md-editor`, and keep `reactive-md` as the engine dependency.
+`@rhemlet/editor`, and keep `@rhemlet/engine` as the engine dependency.
 
 Hosts on engine 0.9.x keep editor 0.2.x: 0.2.1 for engine 0.9.2 and later,
 0.2.0 for 0.9.0 and 0.9.1. Editor 0.3.1 targets engine 0.10.1, editor 0.4.0
@@ -103,13 +103,13 @@ targets engine 0.11.0, and the earlier editor 0.1.0 release pairs with engine
 
 | Previous import | 0.1.0 import |
 | --- | --- |
-| `reactive-md/editor` | `reactive-md-editor` |
-| `reactive-md/editor/codemirror` | `reactive-md-editor/codemirror` |
-| `reactive-md/editor/styles.css` | `reactive-md-editor/styles.css` |
+| `@rhemlet/engine/editor` | `@rhemlet/editor` |
+| `@rhemlet/engine/editor/codemirror` | `@rhemlet/editor/codemirror` |
+| `@rhemlet/engine/editor/styles.css` | `@rhemlet/editor/styles.css` |
 
 `ReactiveMarkdownEditor` and `ReactiveMarkdownCodeEditor` remain the public
 component names and resolve to the same component. The new package also exposes
-`reactive-md-editor/codemirror/styles.css` as an alias of its stylesheet.
+`@rhemlet/editor/codemirror/styles.css` as an alias of its stylesheet.
 
 ## Analysis Worker
 
@@ -117,18 +117,18 @@ Private analysis prefers V3 with embedded Wasm, including the main-thread path w
 
 The editor runs analysis in a standalone browser Worker, emitted as
 `dist/assets/analysis-worker-*.js`. The Worker bundle includes the engine code
-it imports. The library entries keep React and every `reactive-md` subpath
+it imports. The library entries keep React and every `@rhemlet/engine` subpath
 external, and CodeMirror is bundled into one shared chunk. The packed-consumer
 check fails if the emitted Worker still contains unresolved package imports.
 
-Pass an `observer` from `reactive-md/observability` to receive compile diagnostics
+Pass an `observer` from `@rhemlet/engine/observability` to receive compile diagnostics
 and Worker trace events. The component calls `onDiagnostic` for each delivered
 diagnostic and `onTrace` for scheduler and Worker events. Replacing the observer
 recreates the analysis scheduler.
 
 ### Shared analysis and function signatures
 
-Capture the document key, source revision, raw text and `localCompileOptionsKey(options)` from `reactive-md` **when dispatching**. Increase the revision on edits, undo and document changes. Pass `null` while pending, and only pass diagnostics from the same revision.
+Capture the document key, source revision, raw text and `localCompileOptionsKey(options)` from `@rhemlet/engine` **when dispatching**. Increase the revision on edits, undo and document changes. Pass `null` while pending, and only pass diagnostics from the same revision.
 
 ```tsx
 const request = { documentKey, revision, source, optionsKey: localCompileOptionsKey(options) };
@@ -144,20 +144,20 @@ An envelope from another revision or document is ignored, even when the text mat
 
 With Editor 0.5.2 and engine 0.12.2, pass the preview's negotiated `compileOptions.documentExpressionsV2`. Typing `{{ dis` suggests `discount(price: number, rate: number): number` when the host has declared it. Tab places the caret inside the call. The current argument is underlined; the authoring panel shows the host version and every call site. For `discount(price)`, a unique `rate` binding allows a one-step repair. The editor rechecks the diagnostic before applying it. A conflicting name blocks rename. Use Editor 0.4.0 for standard authoring on 0.11.0.
 
-Run `npm run test:package` with `RMD_EDITOR_PEER_ARCHIVE` set to an earlier engine tarball to verify the built editor against that peer.
+Run `npm run test:package` with `RHM_EDITOR_PEER_ARCHIVE` set to an earlier engine tarball to verify the built editor against that peer.
 
 ## Source layout
 
 `src/` groups code by responsibility: `contracts`, `authoring`, `components`,
 `mobile`, `localization`, `styles` and `codemirror`. See
-[source-layout-en.md](https://github.com/yao1145/ReactiveMD-Editor/blob/main/docs/source-layout-en.md)
+[source-layout-en.md](https://github.com/yao1145/Rhemlet-Editor/blob/main/docs/source-layout-en.md)
 for the directory map and import rules, or
-[中文](https://github.com/yao1145/ReactiveMD-Editor/blob/main/docs/source-layout-ch.md).
+[中文](https://github.com/yao1145/Rhemlet-Editor/blob/main/docs/source-layout-ch.md).
 
 ## Development
 
 The development install resolves the engine from the content-addressed
-`reactive-md@0.12.2` candidate tarball in `vendor/`. The dependency path includes
+`@rhemlet/engine@0.12.2` candidate tarball in `vendor/`. The dependency path includes
 the SHA-256 prefix, and `package-lock.json` records the full npm integrity value.
 The tarball is a development dependency used to build the Worker and matches the
 0.5.2 peer range. `npm run check:vendor` verifies that `vendor/` contains only
@@ -176,9 +176,9 @@ the two READMEs, the two changelogs, `LICENSE` and `THIRD_PARTY_NOTICES.md`.
 
 ## Release
 
-1. Confirm that the vendor tarball matches the intended `reactive-md` release.
-   Editor 0.5.2 pairs with `reactive-md@0.12.2`. Update
-   `devDependencies.reactive-md` to its content-addressed filename and refresh
+1. Confirm that the vendor tarball matches the intended `@rhemlet/engine` release.
+   Editor 0.5.2 pairs with `@rhemlet/engine@0.12.2`. Update
+   `devDependencies["@rhemlet/engine"]` to its content-addressed filename and refresh
    the lockfile when preparing it.
 2. Run `npm run notices`. The Worker bundles engine code, so
    `THIRD_PARTY_NOTICES.md` must reflect the stable engine.
@@ -191,7 +191,7 @@ the two READMEs, the two changelogs, `LICENSE` and `THIRD_PARTY_NOTICES.md`.
    engine workflow. Compare npm integrity with the pinned tarball. If the hashes
    differ, vendor the published artifact, refresh the lockfile and rerun the
    editor checks.
-5. Publish `reactive-md-editor@0.5.2` with the **Publish npm package** workflow and
+5. Publish `@rhemlet/editor@0.5.2` with the **Publish npm package** workflow and
    `dist_tag=latest` for the stable release. The workflow confirms the pinned
    engine version and verifies that its lockfile integrity matches npm's
    published engine artifact before publishing a new editor version.
@@ -200,7 +200,7 @@ Keep `update_latest=false` for candidate trials, so a `next` publish does not
 move `latest`. A stable `dist_tag=latest` publish sets the tag directly and does
 not use the extra `update_latest` step.
 
-Publishing uses npm trusted publishing (OIDC). The `reactive-md-editor`
+Publishing uses npm trusted publishing (OIDC). The `@rhemlet/editor`
 package needs its own trusted publisher on npm for this repository and
 `publish.yml`; the engine's publisher configuration does not apply. No
 `NPM_TOKEN` secret is used. The workflow skips publishing when the version

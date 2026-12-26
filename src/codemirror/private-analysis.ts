@@ -1,4 +1,4 @@
-import {LocalCompileScheduler,type LocalCompileSchedulerOptions} from 'reactive-md';
+import {LocalCompileScheduler,type LocalCompileSchedulerOptions} from '@rhemlet/engine';
 
 /** Optional private analysis. The established SDK scheduler keeps its Worker,
  * local fallback, observer and cancellation semantics for all supported peers. */

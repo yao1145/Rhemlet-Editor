@@ -1,7 +1,7 @@
 /* Toolbar narrow-screen rules, imported by `mobile.css` after `styles/editor.css`.
    Thresholds mirror `src/mobile/breakpoints.ts`: 760px (frame/viewport) and 400px (density tier). */
 
-.reactive-md-editor {
+.rhemlet-editor {
   :is(.editor-toolbar-mobile-only, .editor-toolbar-heading-label-compact, .editor-toolbar-components-icon-compact, .editor-toolbar-components-label-compact) {
     display: none;
   }

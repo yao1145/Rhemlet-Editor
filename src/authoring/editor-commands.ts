@@ -4,7 +4,7 @@ export {
   formatOrderedList, formatQuote, formatStrike, formatTaskList,
   indentSelection, insertCodeBlock, insertDivider, insertImage, insertLink,
   insertTable, insertTemplate, insertText, outdentSelection, readFormatState,
-} from 'reactive-md/authoring';
+} from '@rhemlet/engine/authoring';
 export type {
   EditorEdit, EditorFormatState, EditorListType, EditorSelection, InsertTemplateOptions,
-} from 'reactive-md/authoring';
+} from '@rhemlet/engine/authoring';

@@ -4,7 +4,7 @@ export {
   NATIVE_COMPONENT_GROUPS, NATIVE_COMPONENT_GROUPS_ZH,
   NATIVE_COMPONENTS, NATIVE_COMPONENTS_ZH,
   getNativeComponentCatalog, renderNativeSnippet,
-} from 'reactive-md/authoring';
+} from '@rhemlet/engine/authoring';
 export type {
   NativeComponentCatalog, NativeComponentDefinition, NativeComponentGroup, NativeComponentGroupId,
-} from 'reactive-md/authoring';
+} from '@rhemlet/engine/authoring';

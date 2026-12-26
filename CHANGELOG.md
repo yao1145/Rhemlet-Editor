@@ -4,7 +4,7 @@
 
 ## 0.5.2
 
-Requires `reactive-md@^0.12.2` and builds the analysis Worker from engine 0.12.2. The editor API is unchanged.
+Requires `@rhemlet/engine@^0.12.2` and builds the analysis Worker from engine 0.12.2. The editor API is unchanged.
 
 ### Changed
 
@@ -13,11 +13,11 @@ Requires `reactive-md@^0.12.2` and builds the analysis Worker from engine 0.12.2
 
 ## 0.5.1
 
-Requires `reactive-md@^0.12.1` and builds the analysis Worker from engine 0.12.1. The editor API is unchanged.
+Requires `@rhemlet/engine@^0.12.1` and builds the analysis Worker from engine 0.12.1. The editor API is unchanged.
 
 ## 0.5.0 (2026-12-20)
 
-Requires `reactive-md@^0.12.0` and builds the analysis Worker from engine 0.12.0.
+Requires `@rhemlet/engine@^0.12.0` and builds the analysis Worker from engine 0.12.0.
 
 ### Added
 
@@ -44,23 +44,23 @@ Requires `reactive-md@^0.12.0` and builds the analysis Worker from engine 0.12.0
 
 ## 0.4.2
 
-Requires `reactive-md@^0.11.3` and builds the analysis Worker from engine 0.11.3. Initial mount reads the compact frame before attaching CodeMirror and defers narrow-width measurement to the container query and ResizeObserver, and source-coordinate construction skips work for LF-only and CR/CRLF documents.
+Requires `@rhemlet/engine@^0.11.3` and builds the analysis Worker from engine 0.11.3. Initial mount reads the compact frame before attaching CodeMirror and defers narrow-width measurement to the container query and ResizeObserver, and source-coordinate construction skips work for LF-only and CR/CRLF documents.
 
 ## 0.4.1
 
-Requires `reactive-md@^0.11.2` and builds the analysis Worker from engine 0.11.2. Native component pickers defer inactive work, and editor updates avoid scanning a component catalog until one is relevant. This release includes the P4 function signatures and authoring actions; see the [engine migration guide](https://github.com/yao1145/ReactiveMD/blob/main/docs/releases/release-0.11.2-en.md).
+Requires `@rhemlet/engine@^0.11.2` and builds the analysis Worker from engine 0.11.2. Native component pickers defer inactive work, and editor updates avoid scanning a component catalog until one is relevant. This release includes the P4 function signatures and authoring actions; see the [engine migration guide](https://github.com/yao1145/Rhemlet/blob/main/docs/releases/release-0.11.2-en.md).
 
 ## 0.4.0 (2026-12-13)
 
 The analysis Worker prefers the Rust/Wasm compiler V3 front end and keeps an
 explicit JavaScript fallback. V3 analysis is isolated, and the Worker and
 exports are packaged relocatable, so existing editor integrations keep working.
-The editor requires the `reactive-md@^0.11.0` engine peer and is verified
+The editor requires the `@rhemlet/engine@^0.11.0` engine peer and is verified
 against the 0.11.0 candidate. The editor API is unchanged.
 
 ## 0.3.1 (2026-12-07)
 
-The editor requires the `reactive-md@^0.10.0` engine peer and is verified
+The editor requires the `@rhemlet/engine@^0.10.0` engine peer and is verified
 against the 0.10.1 candidate.
 
 ### Fixed
@@ -74,7 +74,7 @@ against the 0.10.1 candidate.
 
 ## 0.3.0 (2026-12-02)
 
-The editor requires the `reactive-md@^0.10.0` engine peer and is verified
+The editor requires the `@rhemlet/engine@^0.10.0` engine peer and is verified
 against the 0.10.0 candidate.
 
 ### Added
@@ -106,20 +106,20 @@ against the 0.10.0 candidate.
 
 ## 0.2.1 (2026-11-23)
 
-The editor requires the `reactive-md@^0.9.2` engine peer. This engine patch adds
-the `reactive-md/observability` entry and observer support in
+The editor requires the `@rhemlet/engine@^0.9.2` engine peer. This engine patch adds
+the `@rhemlet/engine/observability` entry and observer support in
 `LocalCompileScheduler`.
 
 ### Added
 
 - `ReactiveMarkdownCodeEditor` accepts an optional `observer` prop typed as
-  `LocalObserver` from `reactive-md/observability`. The private analysis
+  `LocalObserver` from `@rhemlet/engine/observability`. The private analysis
   scheduler forwards compile diagnostics and Worker trace events to
   `onDiagnostic` and `onTrace`. Replacing the observer recreates the scheduler.
 
 ## 0.2.0 (2026-11-20)
 
-The analysis Worker bundles `reactive-md@0.9.0`. The editor supports the 0.9.x
+The analysis Worker bundles `@rhemlet/engine@0.9.0`. The editor supports the 0.9.x
 engine series.
 
 ### Changed
@@ -158,19 +158,19 @@ now export the `EditorComponentMode` type (`'default' | 'minimal'`).
 
 ## 0.1.0 (2026-11-12)
 
-Initial independent editor release, paired with `reactive-md@0.8.0`.
+Initial independent editor release, paired with `@rhemlet/engine@0.8.0`.
 
 ### Added
 
-- Split the CodeMirror 6 editor out of `reactive-md/editor` into the independent
-  `reactive-md-editor` package.
-- Public entries: `reactive-md-editor`, `reactive-md-editor/codemirror`,
-  `reactive-md-editor/commands`, `reactive-md-editor/styles.css` and
-  `reactive-md-editor/codemirror/styles.css`.
+- Split the CodeMirror 6 editor out of `@rhemlet/engine/editor` into the independent
+  `@rhemlet/editor` package.
+- Public entries: `@rhemlet/editor`, `@rhemlet/editor/codemirror`,
+  `@rhemlet/editor/commands`, `@rhemlet/editor/styles.css` and
+  `@rhemlet/editor/codemirror/styles.css`.
 - Package `dist`, `README.md`, `README-ch.md`, `CHANGELOG.md`,
   `CHANGELOG-ch.md`, `LICENSE` and `THIRD_PARTY_NOTICES.md`.
 - Ship analysis as a standalone browser Worker. Its bundle includes the engine
-  code it imports; the library entries keep React and `reactive-md` subpaths
+  code it imports; the library entries keep React and `@rhemlet/engine` subpaths
   external and bundle CodeMirror into one shared chunk.
 
 ### Requirements
@@ -184,10 +184,10 @@ Initial independent editor release, paired with `reactive-md@0.8.0`.
 
 | Previous import | 0.1.0 import |
 | --- | --- |
-| `reactive-md/editor` | `reactive-md-editor` |
-| `reactive-md/editor/codemirror` | `reactive-md-editor/codemirror` |
-| `reactive-md/editor/styles.css` | `reactive-md-editor/styles.css` |
+| `@rhemlet/engine/editor` | `@rhemlet/editor` |
+| `@rhemlet/engine/editor/codemirror` | `@rhemlet/editor/codemirror` |
+| `@rhemlet/engine/editor/styles.css` | `@rhemlet/editor/styles.css` |
 
 `ReactiveMarkdownEditor` and `ReactiveMarkdownCodeEditor` remain the public
-component names and resolve to the same component. `reactive-md-editor/commands`
-re-exports the pure commands from `reactive-md/authoring`.
+component names and resolve to the same component. `@rhemlet/editor/commands`
+re-exports the pure commands from `@rhemlet/engine/authoring`.

@@ -2,7 +2,7 @@ import {acceptCompletion,autocompletion,completionKeymap,completionStatus,picked
 import {isolateHistory} from '@codemirror/commands';
 import {Prec,StateEffect,StateField,type EditorState,type StateEffectType} from '@codemirror/state';
 import {activateHover,closeHoverTooltip,hoverTooltip,keymap,showTooltip,type EditorView,type Tooltip} from '@codemirror/view';
-import {createLocalAuthoringLookup,type AuthorAnalysis,type AuthorSignatureHelp,type LocalCompileOptions,type LocalTagAuthoring} from 'reactive-md/authoring';
+import {createLocalAuthoringLookup,type AuthorAnalysis,type AuthorSignatureHelp,type LocalCompileOptions,type LocalTagAuthoring} from '@rhemlet/engine/authoring';
 import {localSignatureAt} from '../authoring/language-services';
 import type {EditorLocale} from '../contracts/types';
 import {AUTHORING_COPY} from '../localization/source-authoring-copy';
@@ -36,7 +36,7 @@ function applyText(text:string,suffix:string,current:(view:EditorView)=>boolean,
 
 function signatureHelp(doc:Document,help:AuthorSignatureHelp,locale:EditorLocale):HTMLElement{
   const {declaration:fn,activeParameter}=help,copy=AUTHORING_COPY[locale];
-  const dom=createEl(doc,'div','rmd-function-signature'),code=createEl(doc,'code');
+  const dom=createEl(doc,'div','rhm-function-signature'),code=createEl(doc,'code');
   dom.setAttribute('role','status');
   code.append(`${fn.name}(`);
   fn.parameters.forEach((p,i)=>{if(i)code.append(', ');code.append(createEl(doc,i===activeParameter?'strong':'span',undefined,`${p.name}: ${p.kind}`));});
@@ -60,16 +60,16 @@ function nearAuthoringSyntax(text:string):boolean{
 }
 
 function componentHelp(doc:Document,tag:LocalTagAuthoring,locale:EditorLocale):HTMLElement{
-  const copy=AUTHORING_COPY[locale],dom=createEl(doc,'div','rmd-component-hover'),header=createEl(doc,'header');
-  const heading=createEl(doc,'div','rmd-component-hover-title');heading.append(createEl(doc,'code',undefined,`<${tag.name}>`));
+  const copy=AUTHORING_COPY[locale],dom=createEl(doc,'div','rhm-component-hover'),header=createEl(doc,'header');
+  const heading=createEl(doc,'div','rhm-component-hover-title');heading.append(createEl(doc,'code',undefined,`<${tag.name}>`));
   if(tag.title!==tag.name)heading.append(createEl(doc,'strong',undefined,tag.title));
   header.append(heading);if(tag.description)header.append(createEl(doc,'p',undefined,tag.description));dom.append(header);
   const props=Object.values(tag.props);
   for(const required of [true,false]){
     const entries=props.filter(p=>p.required===required);if(!entries.length)continue;
-    const section=createEl(doc,'section',required?'rmd-required-attributes':undefined),list=createEl(doc,'dl');
+    const section=createEl(doc,'section',required?'rhm-required-attributes':undefined),list=createEl(doc,'dl');
     for(const prop of entries){
-      const row=createEl(doc,'div','rmd-component-hover-attribute'),term=createEl(doc,'dt');term.append(createEl(doc,'code',undefined,prop.name));
+      const row=createEl(doc,'div','rhm-component-hover-attribute'),term=createEl(doc,'dt');term.append(createEl(doc,'code',undefined,prop.name));
       const parts=[prop.values?.join(' | ')||copy.typeNames[prop.kind]||prop.kind,
         ...(prop.defaultValue!==undefined?[copy.attributeDefault(JSON.stringify(prop.defaultValue))]:[]),
         ...(prop.dynamic?[copy.dynamicAttribute]:[])];
@@ -136,7 +136,7 @@ export function createSourceAssistance(options:AssistanceOptions){
     if(result instanceof Promise)context.addEventListener('abort',()=>query.cancel(context),{onDocChange:true});
     return result;
   };
-  const completion=autocompletion({override:[source],filterStrict:true,icons:false,interactionDelay:0,defaultKeymap:false,tooltipClass:()=>'rmd-source-completions'});
+  const completion=autocompletion({override:[source],filterStrict:true,icons:false,interactionDelay:0,defaultKeymap:false,tooltipClass:()=>'rhm-source-completions'});
   const completionKeys=Prec.highest(keymap.of(completionKeymap.filter(b=>b.key!=='Enter')));
   const dismissSignature=StateEffect.define<null>();
 

@@ -1,10 +1,10 @@
-import type { AuthorQuickFix } from 'reactive-md/authoring';
+import type { AuthorQuickFix } from '@rhemlet/engine/authoring';
 import type { AuthorCompletion } from '../contracts/authoring';
 import type { EditorLocale } from '../contracts/types';
 
 const ENGLISH = {
   region: 'Source authoring tools', title: 'Authoring',
-  format: 'Format', formatTitle: 'Normalise spacing inside recognised Reactive MD tags',
+  format: 'Format', formatTitle: 'Normalise spacing inside recognised Rhemlet tags',
   suggestions: 'Suggest', suggestionsTitle: 'Suggest tags, attributes, bindings and functions (Ctrl+Space)',
   completionLabel: 'Source suggestions', completionEmpty: 'No suggestions at this position.',
   completionCount: (count: number) => `${count} suggestion${count === 1 ? '' : 's'}`,
@@ -45,7 +45,7 @@ type AuthoringCopy = typeof ENGLISH;
 
 const CHINESE: AuthoringCopy = {
   region: '源码作者工具', title: '作者工具',
-  format: '格式化', formatTitle: '整理已识别 Reactive MD 标签内的空白',
+  format: '格式化', formatTitle: '整理已识别 Rhemlet 标签内的空白',
   suggestions: '补全', suggestionsTitle: '显示标签、属性、绑定和函数建议（Ctrl+Space）',
   completionLabel: '源码补全建议', completionEmpty: '当前位置没有补全建议。',
   completionCount: (count) => `${count} 条建议`,

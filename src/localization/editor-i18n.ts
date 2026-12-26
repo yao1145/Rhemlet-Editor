@@ -1,12 +1,12 @@
 /**
  * Typed UI copy for the source editor: toolbar chrome and view controls.
- * Command placeholders and default component authoring data live in `reactive-md/authoring`.
+ * Command placeholders and default component authoring data live in `@rhemlet/engine/authoring`.
  */
 import type { EditorLocale } from '../contracts/command-types';
 
 const EN_CHROME = {
   /** Accessible name for the textarea when the host passes no ariaLabel. */
-  sourceLabel: 'Reactive MD source', region: 'Source editor',
+  sourceLabel: 'Rhemlet source', region: 'Source editor',
   previewRegion: 'Document preview', viewLabel: 'Editor view',
   count: (value: string) => `${value} ${value === '1' ? 'character' : 'characters'}`,
   keyboardHint: 'Press Esc, then Tab to reach the toolbar',
@@ -44,7 +44,7 @@ export type EditorToolbarCopy = typeof EN_TOOLBAR;
 export const EDITOR_CHROME_COPY: Record<EditorLocale, EditorChromeCopy> = {
   en: EN_CHROME,
   zh: {
-    sourceLabel: 'Reactive MD 源码', region: '源码编辑器',
+    sourceLabel: 'Rhemlet 源码', region: '源码编辑器',
     previewRegion: '文档预览', viewLabel: '编辑器视图',
     count: (value) => `${value} 字`,
     keyboardHint: '按 Esc 再 Tab 可到工具条',

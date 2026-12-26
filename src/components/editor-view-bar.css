@@ -1,6 +1,6 @@
 /* Per-document status bar and view switch (desktop only; touch rules live in `src/mobile/mobile.css`). */
 
-.reactive-md-editor {
+.rhemlet-editor {
   .editor-status-bar {
     flex: 0 0 auto;
     display: grid;
