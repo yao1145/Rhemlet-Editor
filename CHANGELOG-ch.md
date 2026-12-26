@@ -2,9 +2,15 @@
 
 **中文** · [English](CHANGELOG.md)
 
+## Rhemlet 包名迁移（候选版）
+
+包名变为 `@rhemlet/editor@0.5.2`，引擎依赖变为 `@rhemlet/engine@^0.12.2`。组件名与 props 保持不变。导入路径与 CSS 选择器对照见[迁移现有编辑器](README-ch.md#迁移现有编辑器)。
+
+以下历史版本沿用当时的包名。
+
 ## 0.5.2
 
-要求 `@rhemlet/engine@^0.12.2`，并使用引擎 0.12.2 构建分析 Worker。编辑器 API 不变。
+要求 `reactive-md@^0.12.2`，并使用引擎 0.12.2 构建分析 Worker。编辑器 API 不变。
 
 ### 变更
 
@@ -13,11 +19,11 @@
 
 ## 0.5.1
 
-要求 `@rhemlet/engine@^0.12.1`，并使用引擎 0.12.1 构建分析 Worker。编辑器 API 不变。
+要求 `reactive-md@^0.12.1`，并使用引擎 0.12.1 构建分析 Worker。编辑器 API 不变。
 
 ## 0.5.0（2026-12-20）
 
-要求 `@rhemlet/engine@^0.12.0`，并使用引擎 0.12.0 构建分析 Worker。
+要求 `reactive-md@^0.12.0`，并使用引擎 0.12.0 构建分析 Worker。
 
 ### 新增
 
@@ -40,22 +46,22 @@
 
 ## 0.4.2
 
-要求 `@rhemlet/engine@^0.11.3`，并使用引擎 0.11.3 构建分析 Worker。初始挂载在接入 CodeMirror 之前读取紧凑框架状态，把窄宽测量交给容器查询与 ResizeObserver；源码坐标构造在纯 LF 与 CR/CRLF 文档上跳过无关工作。
+要求 `reactive-md@^0.11.3`，并使用引擎 0.11.3 构建分析 Worker。初始挂载在接入 CodeMirror 之前读取紧凑框架状态，把窄宽测量交给容器查询与 ResizeObserver；源码坐标构造在纯 LF 与 CR/CRLF 文档上跳过无关工作。
 
 ## 0.4.1
 
-要求 `@rhemlet/engine@^0.11.2`，并使用引擎 0.11.2 构建分析 Worker。延后未打开的原生组件选择器工作，避免编辑更新不必要地扫描组件目录。本版包含 P4 函数签名提示与作者操作，详见[引擎升级说明](https://github.com/yao1145/Rhemlet/blob/main/docs/releases/release-0.11.2-ch.md)。
+要求 `reactive-md@^0.11.2`，并使用引擎 0.11.2 构建分析 Worker。延后未打开的原生组件选择器工作，避免编辑更新不必要地扫描组件目录。本版包含 P4 函数签名提示与作者操作，详见[引擎升级说明](https://github.com/yao1145/Rhemlet/blob/main/docs/releases/release-0.11.2-ch.md)。
 
 ## 0.4.0（2026-12-13）
 
 分析 Worker 优先使用 Rust/Wasm 编译器 V3 前端，并保留显式的 JavaScript 回退。
 V3 分析独立隔离，Worker 与导出产物按可重定位方式打包，现有编辑器集成保持可用。
-编辑器要求 `@rhemlet/engine@^0.11.0` 引擎 peer，并已针对 0.11.0 候选版本完成验证。
+编辑器要求 `reactive-md@^0.11.0` 引擎 peer，并已针对 0.11.0 候选版本完成验证。
 编辑器 API 未变。
 
 ## 0.3.1（2026-12-07）
 
-编辑器要求 `@rhemlet/engine@^0.10.0` 引擎 peer，并已针对 0.10.1 候选版本完成验证。
+编辑器要求 `reactive-md@^0.10.0` 引擎 peer，并已针对 0.10.1 候选版本完成验证。
 
 ### 修复
 
@@ -66,7 +72,7 @@ V3 分析独立隔离，Worker 与导出产物按可重定位方式打包，现�
 
 ## 0.3.0（2026-12-02）
 
-编辑器要求 `@rhemlet/engine@^0.10.0` 引擎 peer，并已针对 0.10.0 候选版本完成验证。
+编辑器要求 `reactive-md@^0.10.0` 引擎 peer，并已针对 0.10.0 候选版本完成验证。
 
 ### 新增
 
@@ -91,19 +97,19 @@ V3 分析独立隔离，Worker 与导出产物按可重定位方式打包，现�
 
 ## 0.2.1（2026-11-23）
 
-编辑器要求 `@rhemlet/engine@^0.9.2` 引擎 peer。该引擎补丁新增
-`@rhemlet/engine/observability` 入口与 `LocalCompileScheduler` 的 observer 支持。
+编辑器要求 `reactive-md@^0.9.2` 引擎 peer。该引擎补丁新增
+`reactive-md/observability` 入口与 `LocalCompileScheduler` 的 observer 支持。
 
 ### 新增
 
 - `ReactiveMarkdownCodeEditor` 接受可选的 `observer` prop，类型为
-  `@rhemlet/engine/observability` 中的 `LocalObserver`。私有分析调度器通过
+  `reactive-md/observability` 中的 `LocalObserver`。私有分析调度器通过
   `onDiagnostic` 与 `onTrace` 转发编译诊断和 Worker 链路事件。更换 observer
   会重建调度器。
 
 ## 0.2.0（2026-11-20）
 
-分析 Worker 打包了 `@rhemlet/engine@0.9.0`。编辑器支持 0.9.x 引擎系列。
+分析 Worker 打包了 `reactive-md@0.9.0`。编辑器支持 0.9.x 引擎系列。
 
 ### 变更
 
@@ -134,19 +140,19 @@ V3 分析独立隔离，Worker 与导出产物按可重定位方式打包，现�
 
 ## 0.1.0（2026-11-12）
 
-首个独立编辑器发行版，与 `@rhemlet/engine@0.8.0` 配合使用。
+首个独立编辑器发行版，与 `reactive-md@0.8.0` 配合使用。
 
 ### 新增
 
-- 将 CodeMirror 6 编辑器从 `@rhemlet/engine/editor` 拆分为独立的
-  `@rhemlet/editor` 包。
-- 公共入口：`@rhemlet/editor`、`@rhemlet/editor/codemirror`、
-  `@rhemlet/editor/commands`、`@rhemlet/editor/styles.css` 与
-  `@rhemlet/editor/codemirror/styles.css`。
+- 将 CodeMirror 6 编辑器从 `reactive-md/editor` 拆分为独立的
+  `reactive-md-editor` 包。
+- 公共入口：`reactive-md-editor`、`reactive-md-editor/codemirror`、
+  `reactive-md-editor/commands`、`reactive-md-editor/styles.css` 与
+  `reactive-md-editor/codemirror/styles.css`。
 - 发布包包含 `dist`、`README.md`、`README-ch.md`、`CHANGELOG.md`、
   `CHANGELOG-ch.md`、`LICENSE` 和 `THIRD_PARTY_NOTICES.md`。
 - 分析功能作为独立的浏览器 Worker 发布。Worker 打包结果包含它导入的引擎代码；
-  库入口将 React 和 `@rhemlet/engine` 子路径保持为外部依赖，并将 CodeMirror 打包进
+  库入口将 React 和 `reactive-md` 子路径保持为外部依赖，并将 CodeMirror 打包进
   一个共享 chunk。
 
 ### 要求
@@ -160,9 +166,9 @@ V3 分析独立隔离，Worker 与导出产物按可重定位方式打包，现�
 
 | 原导入 | 0.1.0 导入 |
 | --- | --- |
-| `@rhemlet/engine/editor` | `@rhemlet/editor` |
-| `@rhemlet/engine/editor/codemirror` | `@rhemlet/editor/codemirror` |
-| `@rhemlet/engine/editor/styles.css` | `@rhemlet/editor/styles.css` |
+| `reactive-md/editor` | `reactive-md-editor` |
+| `reactive-md/editor/codemirror` | `reactive-md-editor/codemirror` |
+| `reactive-md/editor/styles.css` | `reactive-md-editor/styles.css` |
 
 `ReactiveMarkdownEditor` 与 `ReactiveMarkdownCodeEditor` 仍是公共组件名，指向同一
-组件。`@rhemlet/editor/commands` 会再导出 `@rhemlet/engine/authoring` 的纯命令。
+组件。`reactive-md-editor/commands` 会再导出 `reactive-md/authoring` 的纯命令。

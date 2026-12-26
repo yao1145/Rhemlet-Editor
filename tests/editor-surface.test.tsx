@@ -101,6 +101,15 @@ function setInputValue(input: HTMLInputElement, value: string) {
   input.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
+it('keeps host theme scope across the package rename', () => {
+  const { host, root } = createMount();
+  act(() => root.render(<ReactiveMarkdownEditor value="hello" onChange={() => {}} analysis={null} className="host-theme" />));
+  const current = host.querySelector('.rhemlet-editor.rhm-cm6.host-theme');
+  expect(current).not.toBeNull();
+  expect(host.querySelector('.reactive-md-editor.rmd-cm6.host-theme')).toBe(current);
+  expect(current!.querySelector('.cm-editor')).not.toBeNull();
+});
+
 describe('native component picker', () => {
   it('opens the catalog and filters it independently from toolbar menu state', () => {
     const onEdit = vi.fn();

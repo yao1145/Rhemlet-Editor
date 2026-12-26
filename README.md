@@ -91,25 +91,21 @@ Version 0.5.2 builds the analysis Worker from engine 0.12.2, loads private analy
 commands, so hosts can import the pure text transformations without the React
 component tree.
 
-## Migrating from `@rhemlet/engine/editor`
+## Migrating an existing editor
 
-The editor now lives in its own package. Move the import, install
-`@rhemlet/editor`, and keep `@rhemlet/engine` as the engine dependency.
+Replace `reactive-md-editor` with `@rhemlet/editor` and `reactive-md` with `@rhemlet/engine` in your dependencies and imports. The two scoped packages belong together; an unscoped engine with the same version does not satisfy the editor's peer dependency. Keep your existing `.rmd` files, component names and props.
 
-Hosts on engine 0.9.x keep editor 0.2.x: 0.2.1 for engine 0.9.2 and later,
-0.2.0 for 0.9.0 and 0.9.1. Editor 0.3.1 targets engine 0.10.1, editor 0.4.0
-targets engine 0.11.0, and the earlier editor 0.1.0 release pairs with engine
-0.8.x.
-
-| Previous import | 0.1.0 import |
+| Before | Now |
 | --- | --- |
-| `@rhemlet/engine/editor` | `@rhemlet/editor` |
-| `@rhemlet/engine/editor/codemirror` | `@rhemlet/editor/codemirror` |
-| `@rhemlet/engine/editor/styles.css` | `@rhemlet/editor/styles.css` |
+| `reactive-md-editor` or the historical `reactive-md/editor` | `@rhemlet/editor` |
+| `reactive-md-editor/codemirror` or `reactive-md/editor/codemirror` | `@rhemlet/editor/codemirror` |
+| `reactive-md-editor/commands` | `@rhemlet/editor/commands` |
+| `reactive-md-editor/styles.css` or `reactive-md/editor/styles.css` | `@rhemlet/editor/styles.css` |
+| `reactive-md-editor/codemirror/styles.css` | `@rhemlet/editor/codemirror/styles.css` |
 
-`ReactiveMarkdownEditor` and `ReactiveMarkdownCodeEditor` remain the public
-component names and resolve to the same component. The new package also exposes
-`@rhemlet/editor/codemirror/styles.css` as an alias of its stylesheet.
+`ReactiveMarkdownEditor` and `ReactiveMarkdownCodeEditor` still reference the same component. The root element carries `.rhemlet-editor` and `.rhm-cm6` alongside the legacy `.reactive-md-editor` and `.rmd-cm6` classes, so host theme rules scoped to the old root keep applying. If you target internal descendants with `rmd-` classes, update those selectors to `rhm-`.
+
+For projects pinned to an older unscoped release, see the original engine/editor version pairs in the [changelog](CHANGELOG.md).
 
 ## Analysis Worker
 
@@ -144,7 +140,7 @@ An envelope from another revision or document is ignored, even when the text mat
 
 With Editor 0.5.2 and engine 0.12.2, pass the preview's negotiated `compileOptions.documentExpressionsV2`. Typing `{{ dis` suggests `discount(price: number, rate: number): number` when the host has declared it. Tab places the caret inside the call. The current argument is underlined; the authoring panel shows the host version and every call site. For `discount(price)`, a unique `rate` binding allows a one-step repair. The editor rechecks the diagnostic before applying it. A conflicting name blocks rename. Use Editor 0.4.0 for standard authoring on 0.11.0.
 
-Run `npm run test:package` with `RHM_EDITOR_PEER_ARCHIVE` set to an earlier engine tarball to verify the built editor against that peer.
+To test a different compatible `@rhemlet/engine` archive, set `RHM_EDITOR_PEER_ARCHIVE` to its path and run `npm run test:package`. Existing scripts can keep using `RMD_EDITOR_PEER_ARCHIVE`; the new name takes precedence if both are set.
 
 ## Source layout
 

@@ -77,24 +77,21 @@ Ctrl+I 也能打开同一提示（macOS 使用 Command）。
 `@rhemlet/editor/commands` 会再导出引擎的 `@rhemlet/engine/authoring` 命令，因此
 宿主无需 React 组件树也能使用这些纯文本变换。
 
-## 从 `@rhemlet/engine/editor` 迁移
+## 迁移现有编辑器
 
-编辑器现在位于独立包中。修改导入 specifier，安装 `@rhemlet/editor`，并继续
-把 `@rhemlet/engine` 作为引擎依赖。
+将依赖和导入中的 `reactive-md-editor` 替换为 `@rhemlet/editor`，将 `reactive-md` 替换为 `@rhemlet/engine`。这两个包需要一起迁移：即便版本号相同，旧引擎也不能满足新编辑器的 peer 依赖。已有的 `.rmd` 文档、组件名和 props 保持不变。
 
-仍使用引擎 0.9.x 的宿主保留编辑器 0.2.x：0.9.2 及之后用 0.2.1，0.9.0 与
-0.9.1 用 0.2.0。编辑器 0.3.1 面向引擎 0.10.1，编辑器 0.4.0 面向引擎 0.11.0；
-更早的编辑器 0.1.0 与引擎 0.8.x 配套。
-
-| 原导入 | 0.1.0 导入 |
+| 原导入 | 现导入 |
 | --- | --- |
-| `@rhemlet/engine/editor` | `@rhemlet/editor` |
-| `@rhemlet/engine/editor/codemirror` | `@rhemlet/editor/codemirror` |
-| `@rhemlet/engine/editor/styles.css` | `@rhemlet/editor/styles.css` |
+| `reactive-md-editor` 或历史入口 `reactive-md/editor` | `@rhemlet/editor` |
+| `reactive-md-editor/codemirror` 或 `reactive-md/editor/codemirror` | `@rhemlet/editor/codemirror` |
+| `reactive-md-editor/commands` | `@rhemlet/editor/commands` |
+| `reactive-md-editor/styles.css` 或 `reactive-md/editor/styles.css` | `@rhemlet/editor/styles.css` |
+| `reactive-md-editor/codemirror/styles.css` | `@rhemlet/editor/codemirror/styles.css` |
 
-`ReactiveMarkdownEditor` 与 `ReactiveMarkdownCodeEditor` 仍是公共组件名，指向同一
-组件。新包还提供 `@rhemlet/editor/codemirror/styles.css`，作为同一份样式表的
-别名。
+`ReactiveMarkdownEditor` 与 `ReactiveMarkdownCodeEditor` 仍指向同一组件。编辑器根元素同时保留新类名 `.rhemlet-editor`、`.rhm-cm6` 和旧类名 `.reactive-md-editor`、`.rmd-cm6`，按旧根类限定范围的宿主主题规则仍会生效。若样式还针对带 `rmd-` 类名的内部子元素，请将这些选择器更新为 `rhm-`。
+
+继续使用旧包的项目，可在[变更记录](CHANGELOG-ch.md)中查询引擎与编辑器的历史版本配对。
 
 ## 分析 Worker
 
@@ -127,7 +124,7 @@ const request = { documentKey, revision, source, optionsKey: localCompileOptions
 
 使用编辑器 0.5.2 和引擎 0.12.2 时，传入与预览一致的 `compileOptions.documentExpressionsV2`。例如宿主声明折扣函数后，输入 `{{ dis` 可看到 `discount(price: number, rate: number): number`，按 Tab 将光标放进括号。当前参数带下划线，作者面板列出宿主声明版本和所有调用点。将函数写成 `discount(price)` 时，如果能唯一定位 `rate` 绑定，可一键补入参数。编辑器在写入前重新校验诊断；一次撤销可还原修改。重命名遇到冲突时会保留原文。搭配引擎 0.11.0 进行普通编辑时，请使用编辑器 0.4.0。
 
-将环境变量 `RHM_EDITOR_PEER_ARCHIVE` 设为旧版引擎压缩包路径，执行 `npm run test:package`，可验证编辑器产物与旧版的兼容性。
+要验证另一个兼容的 `@rhemlet/engine` 候选包，将 `RHM_EDITOR_PEER_ARCHIVE` 设为其路径并运行 `npm run test:package`。已有脚本可继续使用旧变量 `RMD_EDITOR_PEER_ARCHIVE`；两者均已设置时以新变量为准。
 
 ## 源码结构
 

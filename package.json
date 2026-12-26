@@ -52,7 +52,7 @@
     "test": "vitest run",
     "check": "npm run typecheck && npm run check:docs && npm run check:vendor && npm run test && npm run build && npm run test:package",
     "check:docs": "node scripts/check-docs.mjs",
-    "check:vendor": "node scripts/check-vendor.mjs",
+    "check:vendor": "node --test scripts/release-identity.test.mjs && node scripts/check-vendor.mjs",
     "notices": "node scripts/generate-notices.mjs && node scripts/append-engine-notices.mjs",
     "prepack": "npm run build && npm run notices",
     "test:package": "node scripts/verify-package.mjs"

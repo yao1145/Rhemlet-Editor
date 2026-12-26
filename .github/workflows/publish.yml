@@ -57,18 +57,28 @@ jobs:
       - name: Upgrade npm for OIDC publishing and dist-tag updates
         run: npm install -g 'npm@^11.21.0'
 
-      - name: Install dependencies
-        run: npm ci --strict-peer-deps
-
-      - name: Read the package version
+      - name: Verify the selected package before any registry changes
         id: version
         shell: bash
         run: |
           set -euo pipefail
-          version=$(node -p "require('./package.json').version")
+          # A pre-rename ref can have the same version as a scoped release.
+          version=$(node -e '
+            const pkg = require("./package.json");
+            const lock = require("./package-lock.json");
+            if (!pkg.version || [pkg, lock, lock.packages?.[""]].some(
+              x => x?.name !== "@rhemlet/editor" || x.version !== pkg.version
+            ) || !pkg.peerDependencies?.["@rhemlet/engine"]) {
+              throw new Error("Selected ref must identify @rhemlet/editor and its scoped engine peer.");
+            }
+            process.stdout.write(pkg.version);
+          ')
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Target: @rhemlet/editor@$version"
+
+      - name: Install dependencies
+        run: npm ci --strict-peer-deps
 
       - name: Check whether the version is already published
         id: registry

@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkEnginePin, checkReleaseIdentity, ENGINE } from './release-identity.mjs';
 
 /**
  * Keep vendor/ strictly scoped to the active candidate archives referenced by
@@ -31,6 +32,15 @@ function parsePackagePrefix(filename, knownNames) {
 const pkg = JSON.parse(readFileSync(packageJsonPath, 'utf8'));
 const failures = [];
 const fail = (message) => failures.push(message);
+
+const lock = JSON.parse(readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
+checkReleaseIdentity(pkg, lock);
+const engineRef = pkg.devDependencies?.[ENGINE];
+if (!/^file:vendor\/rhemlet-engine-[a-zA-Z0-9.+-]+\.tgz$/.test(engineRef ?? '')) {
+  fail(`Expected a content-addressed ${ENGINE} development archive directly under vendor/.`);
+} else if (existsSync(path.join(root, engineRef.slice('file:'.length)))) {
+  checkEnginePin(pkg, lock, readFileSync(path.join(root, engineRef.slice('file:'.length))));
+}
 
 const activeRefs = [];
 const knownNames = [];

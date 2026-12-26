@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
+import { EDITOR, ENGINE, peerArchiveOverride } from './release-identity.mjs';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const consumer = mkdtempSync(join(tmpdir(), 'rhemlet-editor-consumer-'));
 function run(args, cwd=root) {
@@ -26,8 +27,11 @@ for (const specifier of ['.', './codemirror', './commands', './styles.css', './c
 }
 // Opt into the same packed-consumer checks against a previous engine peer.
 // The editor archive and its bundled Worker assets are always the current build.
-const vendor=process.env.RHM_EDITOR_PEER_ARCHIVE
-  ? resolve(root,process.env.RHM_EDITOR_PEER_ARCHIVE)
+assert.equal(archive.name, EDITOR, 'Packed editor package has the wrong name');
+assert.equal(archive.version, pkg.version);
+const override = peerArchiveOverride(process.env);
+const vendor=override
+  ? resolve(root,override)
   : join(root,pkg.devDependencies['@rhemlet/engine'].slice(5));
 writeFileSync(join(consumer,'package.json'),JSON.stringify({private:true,type:'module',dependencies:{
   '@rhemlet/engine': 'file:'+vendor.replaceAll('\\','/'),
@@ -37,6 +41,8 @@ writeFileSync(join(consumer,'package.json'),JSON.stringify({private:true,type:'m
   typescript:pkg.devDependencies.typescript,
 }}));
 run([process.env.npm_execpath,'install','--strict-peer-deps','--ignore-scripts','--no-audit','--no-fund'],consumer);
+const peerManifest = JSON.parse(readFileSync(join(consumer,'node_modules',...ENGINE.split('/'),'package.json'),'utf8'));
+assert.equal(peerManifest.name, ENGINE, 'Installed peer archive has the wrong package name');
 writeFileSync(join(consumer,'smoke.mjs'), `
 import assert from 'node:assert/strict';
 import {createElement} from 'react';
@@ -46,7 +52,9 @@ import {ReactiveMarkdownCodeEditor} from '@rhemlet/editor/codemirror';
 import {insertTemplate} from '@rhemlet/editor/commands';
 assert.equal(ReactiveMarkdownEditor,ReactiveMarkdownCodeEditor);
 assert.equal(typeof insertTemplate,'function');
-assert.ok(renderToStaticMarkup(createElement(ReactiveMarkdownEditor,{value:'hello',onChange(){}})).length);
+const markup = renderToStaticMarkup(createElement(ReactiveMarkdownEditor,{value:'hello',onChange(){}}));
+assert.match(markup, /class="[^"]*\\brhemlet-editor\\b/);
+assert.match(markup, /class="[^"]*\\breactive-md-editor\\b/);
 `);
 run(['smoke.mjs'],consumer);
 writeFileSync(join(consumer, 'consumer.ts'), `

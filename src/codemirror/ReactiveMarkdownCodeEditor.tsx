@@ -153,7 +153,7 @@ export const ReactiveMarkdownCodeEditor=forwardRef<ReactiveMarkdownCodeEditorHan
   useLayoutEffect(()=>{if(currentView!=='preview')controller.current?.view.requestMeasure();},[currentView]);
   const changeView=(mode:EditorViewMode)=>{if(viewMode===undefined)setInternalView(mode);props.onViewModeChange?.(mode);};
   const locked=readOnly||disabled;
-  return <EditorLocaleProvider locale={locale}><div className={`rhemlet-editor rhm-cm6${props.className?` ${props.className}`:''}`}
+  return <EditorLocaleProvider locale={locale}><div className={`rhemlet-editor rhm-cm6 reactive-md-editor rmd-cm6${props.className?` ${props.className}`:''}`}
     data-editor-theme={theme} {...mobileBarAttributes(mobileBar)} lang={locale==='zh'?'zh-CN':'en'} style={props.style} role="group" aria-label={copy.region} aria-disabled={locked||undefined} inert={disabled||undefined}>
     <div className="editor-frame" ref={frame} data-editor-view={currentView} style={{height:cssSize(height),minHeight:cssSize(minHeight)}}>
       {toolbar?<EditorToolbar editorSurface={surface} onEdit={applyEdit} onUndo={()=>controller.current?.undo()} onRedo={()=>controller.current?.redo()}
