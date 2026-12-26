@@ -1,65 +1,24 @@
-/* Narrow-screen adaptation for the editor and the optional document bar.
-
-   This file is the mobile layer entry point. It collects every narrow-screen
-   rule that is not toolbar-specific: the host-facing document bar, gutter and
-   diagnostic markers, the status bar, split collapse, the authoring panel and
-   the paired-editor footer suppression. Base component stylesheets stay
-   desktop-only.
-
-   `toolbar-compact.css` holds the toolbar half and is imported first; its
-   rules and the rules below are independent, and both win over the base
-   component CSS because `src/library.ts` and `src/codemirror/library.ts` load
-   `styles/editor.css` before this file.
-
-   One primary threshold drives this file: 760px. The editor frame at 760px
-   or narrower is narrow (container queries on `editor-frame`), and the
-   viewport at 760px or narrower is the host-facing equivalent for chrome
-   that lives outside the frame (the `MobileDocBar` and the paired editor's
-   footer suppression). 400px is a density tier that only the toolbar sheet
-   applies; it is not a layout threshold. Pointer queries cover touch devices
-   at any width and are not width breakpoints. `src/mobile/breakpoints.ts`
-   holds 760 and 400 for JavaScript; the numbers are repeated here because
-   CSS cannot import them. */
+/* Narrow-screen adaptation entry point; loaded after `styles/editor.css`.
+   Primary threshold is 760px (`src/mobile/breakpoints.ts`); 400px is toolbar-only density. */
 
 @import './toolbar-compact.css';
 
-/* Host-facing mobile document bar ------------------------------------- */
-
-/* The bar sits beside the editor rather than inside it, so it redefines the
-   same tokens the editor uses. `data-editor-theme` mirrors the editor's
-   `theme` prop; without it the bar falls back to the host page values. */
-
+/* Host-facing document bar (sibling of the editor, so it defines its own tokens). */
 .mobile-doc-bar {
   display: none;
   color-scheme: light;
-  --md-bar-surface: var(--surface, #ffffff);
-  --md-bar-surface-raised: var(--surface, #ffffff);
-  --md-bar-ink: var(--ink, #232323);
-  --md-bar-ink-muted: var(--ink-muted, #6f6f6c);
-  --md-bar-line: var(--line, #e4e3df);
-  --md-bar-neutral: var(--neutral-soft, #f1f0ed);
+  --md-bar-surface: light-dark(var(--surface, #ffffff), #1b1b1d);
+  --md-bar-surface-raised: light-dark(var(--surface, #ffffff), #202022);
+  --md-bar-ink: light-dark(var(--ink, #232323), #ecebe7);
+  --md-bar-ink-muted: light-dark(var(--ink-muted, #6f6f6c), #9b9993);
+  --md-bar-line: light-dark(var(--line, #e4e3df), #343436);
+  --md-bar-neutral: light-dark(var(--neutral-soft, #f1f0ed), #26262a);
+  --md-bar-active: light-dark(var(--md-bar-surface-raised), var(--md-bar-line));
 }
 
-.mobile-doc-bar[data-editor-theme="dark"] {
-  color-scheme: dark;
-  --md-bar-surface: #1b1b1d;
-  --md-bar-surface-raised: #202022;
-  --md-bar-ink: #ecebe7;
-  --md-bar-ink-muted: #9b9993;
-  --md-bar-line: #343436;
-  --md-bar-neutral: #26262a;
-}
-
+.mobile-doc-bar[data-editor-theme="dark"] { color-scheme: dark; }
 @media (prefers-color-scheme: dark) {
-  .mobile-doc-bar[data-editor-theme="auto"] {
-    color-scheme: dark;
-    --md-bar-surface: #1b1b1d;
-    --md-bar-surface-raised: #202022;
-    --md-bar-ink: #ecebe7;
-    --md-bar-ink-muted: #9b9993;
-    --md-bar-line: #343436;
-    --md-bar-neutral: #26262a;
-  }
+  .mobile-doc-bar[data-editor-theme="auto"] { color-scheme: dark; }
 }
 
 .mobile-doc-title {
@@ -70,17 +29,9 @@
   color: var(--md-bar-ink);
   font-size: var(--text-md, 16px);
   font-weight: var(--weight-semibold, 600);
-}
 
-.mobile-doc-title svg {
-  flex: 0 0 auto;
-  color: var(--md-bar-ink-muted);
-}
-
-.mobile-doc-title span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  svg { flex: 0 0 auto; color: var(--md-bar-ink-muted); }
+  span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
 .mobile-view-switch {
@@ -92,45 +43,30 @@
   background: var(--md-bar-neutral);
   border: 1px solid var(--md-bar-line);
   border-radius: var(--radius-pill, 999px);
-}
 
-.mobile-view-switch button {
-  min-height: 32px;
-  padding: 0 14px;
-  background: transparent;
-  border: 0;
-  border-radius: var(--radius-pill, 999px);
-  color: var(--md-bar-ink-muted);
-  font: inherit;
-  font-size: var(--text-sm, 14px);
-  font-weight: var(--weight-semibold, 600);
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    background-color var(--motion-fast, 160ms) var(--ease-standard, cubic-bezier(0.22, 0.61, 0.36, 1)),
-    color var(--motion-fast, 160ms) var(--ease-standard, cubic-bezier(0.22, 0.61, 0.36, 1)),
-    box-shadow var(--motion-fast, 160ms) var(--ease-standard, cubic-bezier(0.22, 0.61, 0.36, 1));
-}
+  button {
+    --_motion: var(--motion-fast, 160ms) var(--ease-standard, cubic-bezier(0.22, 0.61, 0.36, 1));
+    min-height: 32px;
+    padding: 0 14px;
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-pill, 999px);
+    color: var(--md-bar-ink-muted);
+    font: inherit;
+    font-size: var(--text-sm, 14px);
+    font-weight: var(--weight-semibold, 600);
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color var(--_motion), color var(--_motion), box-shadow var(--_motion);
 
-.mobile-view-switch button[aria-pressed="true"] {
-  background: var(--md-bar-surface-raised);
-  color: var(--md-bar-ink);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--md-bar-ink) 12%, transparent);
-}
+    &[aria-pressed="true"] {
+      background: var(--md-bar-active);
+      color: var(--md-bar-ink);
+      box-shadow: 0 1px 2px color-mix(in srgb, var(--md-bar-ink) 12%, transparent);
+    }
 
-.mobile-doc-bar[data-editor-theme="dark"] .mobile-view-switch button[aria-pressed="true"] {
-  background: var(--md-bar-line);
-}
-
-@media (prefers-color-scheme: dark) {
-  .mobile-doc-bar[data-editor-theme="auto"] .mobile-view-switch button[aria-pressed="true"] {
-    background: var(--md-bar-line);
+    &:focus-visible { outline: var(--focus-outline, 2px solid #3f5f8f); outline-offset: 1px; }
   }
-}
-
-.mobile-view-switch button:focus-visible {
-  outline: var(--focus-outline, 2px solid #3f5f8f);
-  outline-offset: 1px;
 }
 
 @media (max-width: 760px) {
@@ -145,153 +81,47 @@
   }
 }
 
-/* Editor adaptation --------------------------------------------------- */
-
 .reactive-md-editor {
-  /* Gutter and diagnostic markers -------------------------------------- */
-
-  /* Phones get a narrow gutter and a compact marker column. Markers keep the
-     engine's severity colours but render as small dots instead of the default
-     circled cross and triangle artwork. */
-
+  /* Gutter and diagnostic markers */
   @container editor-frame (max-width: 760px) {
-    .cm-gutters {
-      font-size: 11.5px;
-    }
-
-    .cm-lineNumbers .cm-gutterElement {
-      padding-inline: 1px 0;
-      min-width: 10px;
-    }
-
-    .cm-gutter-lint {
-      width: 11px !important;
-    }
-
-    .cm-gutter-lint .cm-gutterElement {
-      padding: 0;
-      display: flex;
-      align-items: flex-start;
-      justify-content: flex-end;
-    }
-
-    /* The dot sits on the first visual line of its diagnostic, not centred in
-       a wrapped block. */
-    .cm-lint-marker {
-      width: 7px;
-      height: 7px;
-      margin: 7px 2px 0 0;
-    }
-
-    .cm-lint-marker-error,
-    .cm-lint-marker-warning {
-      content: none;
-    }
-
-    .cm-lint-marker-error::after,
-    .cm-lint-marker-warning::after {
-      content: "";
-      display: block;
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-    }
-
-    .cm-lint-marker-error::after {
-      background: #d95050;
-    }
-
-    .cm-lint-marker-warning::after {
-      background: #ddab37;
-    }
-  }
-
-  /* Touch gestures ----------------------------------------------------- */
-
-  /* The status bar keeps its desktop size everywhere. Phones and coarse
-     pointers additionally get the touch gesture handling that base CSS must
-     not carry. */
-
-  @media (max-width: 760px), (pointer: coarse) {
-    /* Apply before focus so iOS need not zoom the visual viewport. */
-    &.rmd-cm6 .cm-editor,
-    .editor-toolbar-search-input,
-    .authoring-rename-input {
-      font-size: max(16px, var(--text-sm, 14px));
-    }
-
-    .editor-view-modes button {
-      min-height: 44px;
-      min-width: 44px;
-      touch-action: manipulation;
-    }
-  }
-
-  @container editor-frame (max-width: 760px) {
-    .editor-status-bar {
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: var(--space-2);
-      padding: var(--space-2) var(--space-3);
-    }
-
-    .editor-status-hint { display: none; }
-    .editor-view-modes button { padding-inline: 10px; }
-
-    /* Split collapse. JavaScript withdraws split at the same frame width, so
-       this is the CSS fallback if the split view is still requested. */
-
-    .editor-workspace[data-view="split"] {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .editor-workspace[data-view="split"] > .editor-preview {
-      display: none;
-    }
-  }
-
-  @container editor-frame (max-width: 760px) {
+    .cm-gutters { font-size: 11.5px; }
+    .cm-lineNumbers .cm-gutterElement { padding-inline: 1px 0; min-width: 10px; }
+    .cm-gutter-lint { width: 11px !important; }
+    .cm-gutter-lint .cm-gutterElement { padding: 0; display: flex; align-items: flex-start; justify-content: flex-end; }
+    .cm-lint-marker { width: 7px; height: 7px; margin: 7px 2px 0 0; }
+    .cm-lint-marker-error, .cm-lint-marker-warning { content: none; }
+    .cm-lint-marker-error::after, .cm-lint-marker-warning::after { content: ""; display: block; width: 100%; height: 100%; border-radius: 50%; }
+    .cm-lint-marker-error::after { background: #d95050; }
+    .cm-lint-marker-warning::after { background: #ddab37; }
+    .editor-status-bar { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); padding: var(--space-2) var(--space-3); }
+    .editor-status-hint,
+    .editor-workspace[data-view="split"] > .editor-preview,
     .editor-view-modes button[data-editor-view-option="split"] { display: none; }
     .editor-view-modes button { padding-inline: 12px; }
+    .editor-workspace[data-view="split"] { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* Touch gestures */
+  @media (max-width: 760px), (pointer: coarse) {
+    /* Prevent iOS auto-zoom before focus. */
+    &.rmd-cm6 .cm-editor, .editor-toolbar-search-input, .authoring-rename-input { font-size: max(16px, var(--text-sm, 14px)); }
+    .editor-view-modes button { min-height: 44px; min-width: 44px; touch-action: manipulation; }
   }
 
   @media (max-width: 760px) {
-    .authoring-bar,
-    .authoring-body {
-      padding: var(--space-2);
-    }
-
-    .authoring-button,
-    .authoring-binding-chip,
-    .authoring-location,
-    .authoring-rename-input,
-    .authoring-completion-item {
+    :is(.authoring-bar, .authoring-body) { padding: var(--space-2); }
+    :is(.authoring-button, .authoring-binding-chip, .authoring-location, .authoring-rename-input, .authoring-completion-item) {
       min-height: var(--control-height-lg);
     }
-
-    .authoring-rename-input {
-      flex-basis: 100%;
-    }
-
-    .source-authoring .authoring-pagination button {
-      width: 34px;
-      height: 34px;
-    }
-
-    .authoring-completion-list {
-      max-height: 180px;
-    }
+    .authoring-rename-input { flex-basis: 100%; }
+    .source-authoring .authoring-pagination button { width: 34px; height: 34px; }
+    .authoring-completion-list { max-height: 180px; }
   }
 }
 
-/* An editor paired with a MobileDocBar repeats the switch in that bar, so its
-   own footer count and switch step aside on phones. `data-mobile-bar` lives on
-   that editor instance only; other editors on the page keep their footer. */
-
+/* Hide footer switch/count on phones when paired via `data-mobile-bar`. */
 @media (max-width: 760px) {
-  .reactive-md-editor[data-mobile-bar] .editor-status-bar {
-    display: none;
-  }
-
+  .reactive-md-editor[data-mobile-bar] .editor-status-bar { display: none; }
   .reactive-md-editor[data-mobile-bar] .editor-workspace {
     border-radius: 0 0 calc(var(--radius-card, 12px) - 1px) calc(var(--radius-card, 12px) - 1px);
   }

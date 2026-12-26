@@ -1,6 +1,13 @@
+import {clamp} from '../authoring/source-selection';
+export {isSourceRange} from '../authoring/source-selection';
 export interface SourceChange {from:number;to:number;insert:string}
 
-export { isSourceRange } from '../authoring/source-selection';
+export function spliceText(text:string,edits:readonly SourceChange[]):string{
+  const pieces:string[]=[];let cursor=0;
+  for(const edit of edits){pieces.push(text.slice(cursor,edit.from),edit.insert);cursor=edit.to;}
+  pieces.push(text.slice(cursor));
+  return pieces.join('');
+}
 
 /** CM6 uses LF internally; public ranges always address untouched raw source. */
 export class SourceCoordinates {
@@ -10,16 +17,11 @@ export class SourceCoordinates {
   private readonly viewEnds:number[]=[];
   constructor(readonly source:string,preferredLineBreak?:string){
     const firstCR=source.indexOf('\r');
-    if(firstCR<0){
-      this.text=source;
-      this.preferredLineBreak=preferredLineBreak??'\n';
-      return;
-    }
+    if(firstCR<0){this.text=source;this.preferredLineBreak=preferredLineBreak??'\n';return;}
     const firstLF=preferredLineBreak===undefined?source.indexOf('\n'):-1;
     const firstEnd=firstCR+(source[firstCR+1]==='\n'?2:1);
     this.preferredLineBreak=preferredLineBreak??(firstLF>=0&&firstLF<firstCR?'\n':source.slice(firstCR,firstEnd));
-    // CM accepts the original LF document as-is. For other sources only
-    // CR/CRLF positions require work; native search skips the intervening prose.
+    // Only CR/CRLF positions require rewriting; native search skips intervening prose.
     const parts:string[]=[];let cursor=0;
     for(let at=firstCR;at>=0;at=source.indexOf('\r',cursor)){
       const end=at+(source[at+1]==='\n'?2:1);
@@ -30,29 +32,25 @@ export class SourceCoordinates {
   }
   private before(ends:readonly number[],at:number):number{
     let low=0,high=ends.length;
-    while(low<high){const middle=(low+high)>>>1;if(ends[middle]<=at)low=middle+1;else high=middle;}
+    while(low<high){const mid=(low+high)>>>1;if(ends[mid]<=at)low=mid+1;else high=mid;}
     return low;
   }
   toView(offset:number):number{
-    const at=Math.max(0,Math.min(this.source.length,Number.isFinite(offset)?Math.floor(offset):0));
+    const at=clamp(Number.isFinite(offset)?Math.floor(offset):0,0,this.source.length);
     const count=this.before(this.rawEnds,at);
-    if(this.rawEnds[count]===at+1)return this.viewEnds[count]-1;
-    return at-count;
+    return this.rawEnds[count]===at+1?this.viewEnds[count]-1:at-count;
   }
   toSource(offset:number):number{
-    const at=Math.max(0,Math.min(this.text.length,Number.isFinite(offset)?Math.floor(offset):0));
+    const at=clamp(Number.isFinite(offset)?Math.floor(offset):0,0,this.text.length);
     return at+this.before(this.viewEnds,at);
   }
   apply(changes:readonly SourceChange[]):{source:string;changes:SourceChange[]}{
-    const ordered=changes.map(change=>({...change})).sort((a,b)=>a.from-b.from||a.to-b.to);
+    const ordered=changes.map(c=>({...c})).sort((a,b)=>a.from-b.from||a.to-b.to);
     const raw:SourceChange[]=[];let previous=0;
-    for(const change of ordered){
-      if(!Number.isSafeInteger(change.from)||!Number.isSafeInteger(change.to)||change.from<previous||change.to<change.from||change.to>this.text.length||typeof change.insert!=='string')throw new RangeError('Invalid or overlapping source change');
-      raw.push({from:this.toSource(change.from),to:this.toSource(change.to),insert:change.insert.replace(/\r\n|\r|\n/g,this.preferredLineBreak)});
-      previous=change.to;
+    for(const c of ordered){
+      if(!Number.isSafeInteger(c.from)||!Number.isSafeInteger(c.to)||c.from<previous||c.to<c.from||c.to>this.text.length||typeof c.insert!=='string')throw new RangeError('Invalid or overlapping source change');
+      raw.push({from:this.toSource(c.from),to:this.toSource(c.to),insert:c.insert.replace(/\r\n|\r|\n/g,this.preferredLineBreak)});previous=c.to;
     }
-    const pieces:string[]=[];let cursor=0;
-    for(const change of raw){pieces.push(this.source.slice(cursor,change.from),change.insert);cursor=change.to;}
-    pieces.push(this.source.slice(cursor));return{source:pieces.join(''),changes:raw};
+    return{source:spliceText(this.source,raw),changes:raw};
   }
 }

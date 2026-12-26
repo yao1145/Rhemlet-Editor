@@ -1,11 +1,26 @@
-import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
 
-const css = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const src = join(root, 'src');
+
+const readSource = (path: string): string => readFileSync(join(root, path), 'utf8');
+const show = (path: string) => relative(root, path).replace(/\\/g, '/');
+
+function walk(dir: string): string[] {
+  const files: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...walk(path));
+    else files.push(path);
+  }
+  return files;
+}
 
 describe('mobile stylesheet', () => {
-  const mobile = css('../../src/mobile/mobile.css');
+  const mobile = readSource('src/mobile/mobile.css');
 
   it('scopes footer suppression to the paired editor instance', () => {
     const block = mobile.slice(mobile.indexOf('@media (max-width: 760px) {', mobile.indexOf('data-mobile-bar')));
@@ -24,13 +39,12 @@ describe('mobile stylesheet', () => {
   });
 
   it('is loaded after the base stylesheet so narrow overrides win', () => {
-    const root = css('../../src/library.ts');
-    const cm = css('../../src/codemirror/library.ts');
-    for (const entry of [root, cm]) {
+    const entryFiles = [readSource('src/library.ts'), readSource('src/codemirror/library.ts')];
+    for (const entry of entryFiles) {
       expect(entry.indexOf('mobile/mobile.css')).toBeGreaterThan(entry.indexOf('styles/editor.css'));
       expect(entry.indexOf('mobile/mobile.css')).toBeLessThan(entry.indexOf('codemirror.css'));
     }
-    expect(css('../../src/styles/editor.css')).not.toContain('mobile/mobile.css');
+    expect(readSource('src/styles/editor.css')).not.toContain('mobile/mobile.css');
   });
 
   it('narrows the gutter and draws diagnostic markers as dots', () => {
@@ -62,9 +76,16 @@ describe('mobile stylesheet', () => {
     expect(mobile).toContain('@media (max-width: 760px)');
   });
 
+  it('reduces tooltip motion on the pseudo-element itself', () => {
+    const toolbar = readSource('src/components/editor-toolbar.css');
+    const reduced = toolbar.split('@media (prefers-reduced-motion: reduce)')[1];
+    // Pseudo-elements inside :is() are ignored by browsers.
+    expect(reduced).toMatch(/(?:^|[{},])\s*\.editor-toolbar-button\[data-tooltip\]::after\s*(?:,[^{]*)?\{[^}]*transition-duration:\s*0\.01ms;/);
+  });
+
   it('keeps toolbar narrow-screen rules in the toolbar layer', () => {
-    const toolbar = css('../../src/mobile/toolbar-compact.css');
-    const base = css('../../src/components/editor-toolbar.css');
+    const toolbar = readSource('src/mobile/toolbar-compact.css');
+    const base = readSource('src/components/editor-toolbar.css');
 
     // mobile.css stays the entry point and pulls the toolbar rules in.
     expect(mobile).toContain("@import './toolbar-compact.css';");
@@ -73,35 +94,126 @@ describe('mobile stylesheet', () => {
     );
 
     // Compact labels, the overflow menu and the id-based hiding all live here.
-    expect(toolbar).toContain('.editor-toolbar-mobile-only');
-    expect(toolbar).toContain('.editor-toolbar-heading-label-compact');
-    expect(toolbar).toContain('.editor-toolbar-more-menu');
-    expect(toolbar).toContain('.editor-toolbar-more-item');
-    expect(toolbar).toContain('.editor-toolbar-more-status');
-    expect(toolbar).toContain('[data-toolbar-id="undo"]');
-    expect(toolbar).toContain('[data-toolbar-id="redo"]');
-    expect(toolbar).toContain('[data-toolbar-id="download"]');
-    // Link lives only in the Insert menu, so no standalone toolbar node exists.
-    expect(toolbar).not.toContain('[data-toolbar-id="link"]');
-    // The desktop-only class is gone from the JSX, so nothing may select it.
-    expect(toolbar).not.toContain('desktop-only');
-    // One primary threshold follows the editor frame; 400 stays a density tier.
-    expect(toolbar).toContain('@container editor-frame (max-width: 760px)');
-    expect(toolbar).toContain('@media (max-width: 400px)');
-    expect(toolbar).not.toContain('max-width: 640px');
-    expect(toolbar).not.toContain('max-width: 500px');
-    expect(toolbar).not.toContain('max-width: 600px');
+    for (const token of [
+      '.editor-toolbar-mobile-only',
+      '.editor-toolbar-heading-label-compact',
+      '.editor-toolbar-more-menu',
+      '.editor-toolbar-more-item',
+      '.editor-toolbar-more-status',
+      '[data-toolbar-id="undo"]',
+      '[data-toolbar-id="redo"]',
+      '[data-toolbar-id="download"]',
+      '@container editor-frame (max-width: 760px)',
+      '@media (max-width: 400px)',
+    ]) {
+      expect(toolbar).toContain(token);
+    }
+    // Link lives only in the Insert menu, and desktop-only is retired from JSX.
+    for (const forbidden of [
+      '[data-toolbar-id="link"]',
+      'desktop-only',
+      'max-width: 640px',
+      'max-width: 500px',
+      'max-width: 600px',
+    ]) {
+      expect(toolbar).not.toContain(forbidden);
+    }
 
     // The base component stylesheet carries desktop rules only.
-    expect(base).not.toContain('editor-toolbar-mobile-only');
-    expect(base).not.toContain('desktop-only');
-    expect(base).not.toContain('heading-label-compact');
-    expect(base).not.toContain('components-icon-compact');
-    expect(base).not.toContain('components-label-compact');
-    expect(base).not.toContain('max-width: 500px');
-    expect(base).not.toContain('max-width: 640px');
-    expect(base).not.toContain('max-width: 760px');
-    expect(base).not.toContain('touch-action');
-    expect(base).not.toContain('tap-highlight');
+    for (const forbidden of [
+      'editor-toolbar-mobile-only',
+      'desktop-only',
+      'heading-label-compact',
+      'components-icon-compact',
+      'components-label-compact',
+      'max-width: 500px',
+      'max-width: 640px',
+      'max-width: 760px',
+      'touch-action',
+      'tap-highlight',
+    ]) {
+      expect(base).not.toContain(forbidden);
+    }
+  });
+});
+
+describe('mobile layer boundary', () => {
+  it('keeps shared layers free of imports from src/mobile', () => {
+    // `editor-toolbar.tsx` receives mobile presentation through
+    // `CompactToolbarChrome`; `codemirror/` is the only composer.
+    const importPatterns = [/\bfrom\s+['"](?:\.\.\/)+mobile\//, /\bfrom\s+['"]\.\/mobile\//];
+    const offenders: string[] = [];
+    for (const dir of ['components', 'contracts', 'localization']) {
+      for (const file of walk(join(src, dir))) {
+        if (!/\.(?:ts|tsx)$/.test(file)) continue;
+        const text = readFileSync(file, 'utf8');
+        if (importPatterns.some(pattern => pattern.test(text))) offenders.push(show(file));
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('keeps the public contract mobile-free', () => {
+    const contract = readSource('src/contracts/types.ts');
+    expect(contract).not.toContain('mobileBar');
+    expect(contract).not.toContain('MobileDocBar');
+  });
+
+  it('keeps compact copy out of the shared locale table', () => {
+    const i18n = readSource('src/localization/editor-i18n.ts');
+    expect(i18n).not.toContain('componentsCompactLabel');
+    expect(i18n).not.toContain('moreMenuLabel');
+    expect(i18n).not.toContain('more:');
+  });
+
+  it('defines compact copy for both locales', () => {
+    const copy = readSource('src/mobile/compact-toolbar-copy.ts');
+    expect(copy).toContain('en:');
+    expect(copy).toContain('zh:');
+    for (const key of ['more', 'moreMenuLabel', 'componentsCompactLabel']) {
+      expect(copy).toContain(`${key}:`);
+    }
+  });
+
+  it('reads breakpoints from a single module', () => {
+    const breakpoints = readSource('src/mobile/breakpoints.ts');
+    // One primary threshold for the frame and the viewport, one tiny density
+    // tier. No second width may creep back in.
+    expect(breakpoints).toMatch(/NARROW_FRAME_WIDTH\s*=\s*760/);
+    expect(breakpoints).toMatch(/NARROW_VIEWPORT_QUERY\s*=\s*['"]\(max-width: 760px\)['"]/);
+    expect(breakpoints).toMatch(/TINY_SCREEN_WIDTH\s*=\s*400/);
+
+    const narrow = readSource('src/mobile/use-narrow-editor.ts');
+    expect(narrow).toContain('NARROW_FRAME_WIDTH');
+    expect(narrow).not.toContain('760');
+
+    const placement = readSource('src/mobile/use-compact-menu-placement.ts');
+    expect(placement).toContain('NARROW_VIEWPORT_QUERY');
+    expect(placement).not.toContain('760px');
+  });
+
+  it('has no viewport literal outside breakpoints.ts', () => {
+    const offenders = walk(src)
+      .filter(path => /\.(?:ts|tsx)$/.test(path))
+      .filter(path => !path.endsWith('breakpoints.ts'))
+      .filter(path => /max-width:\s*(?:5|6|7)\d\d/.test(readFileSync(path, 'utf8')))
+      .map(show);
+    expect(offenders).toEqual([]);
+  });
+
+  it('keeps stylesheet thresholds to the shared numbers', () => {
+    // CSS cannot import breakpoints.ts, so guard the query conditions instead
+    // of every declaration (width caps such as `max-width: 380px` are sizes).
+    const allowed = new Set(['760px', '400px']);
+    const offenders: string[] = [];
+    for (const file of walk(join(src, 'mobile')).filter(path => path.endsWith('.css'))) {
+      for (const line of readFileSync(file, 'utf8').split('\n')) {
+        if (!/^\s*@(?:media|container)\b/.test(line)) continue;
+        for (const [, value] of line.matchAll(/max-width:\s*(\d+px)/g)) {
+          if (!allowed.has(value)) offenders.push(`${show(file)}: ${value}`);
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
   });
 });

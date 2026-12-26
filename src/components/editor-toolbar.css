@@ -1,10 +1,5 @@
-/* Flush source editor toolbar. Desktop styling only. Nested under
-   `.reactive-md-editor` so no rule can reach host buttons, inputs or page
-   layout.
-
-   Every compact, mobile-only and touch rule lives in
-   `src/mobile/toolbar-compact.css`, which loads after this file. The only
-   media queries kept here are desktop hover tooltips and reduced motion. */
+/* Flush source editor toolbar (desktop only; compact/touch rules live in
+   `src/mobile/toolbar-compact.css`). Scoped under `.reactive-md-editor`. */
 
 .reactive-md-editor {
   .editor-toolbar {
@@ -28,8 +23,7 @@
     margin: 0;
     padding: 6px 8px;
     color: var(--editor-toolbar-ink);
-    background: var(--editor-toolbar-bg-deep);
-    background-image: linear-gradient(180deg, var(--editor-toolbar-bg), var(--editor-toolbar-bg-deep));
+    background: linear-gradient(180deg, var(--editor-toolbar-bg), var(--editor-toolbar-bg-deep)) var(--editor-toolbar-bg-deep);
     border: 0;
     border-bottom: 1px solid var(--editor-toolbar-border);
     border-radius: calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0 0;
@@ -38,169 +32,68 @@
     line-height: 1;
   }
 
-  .editor-toolbar,
-  .editor-toolbar *,
-  .editor-toolbar *::before,
-  .editor-toolbar *::after {
-    box-sizing: border-box;
+  .editor-toolbar, .editor-toolbar *, .editor-toolbar *::before, .editor-toolbar *::after { box-sizing: border-box; }
+
+  /* Shared resets & alignment */
+  :is(.editor-toolbar-button, .editor-toolbar-menu-item, .editor-toolbar-emoji, .editor-toolbar-close, .editor-toolbar-native-item) {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
   }
 
-  /* Slots and buttons -------------------------------------------------- */
+  :is(.editor-toolbar-host-leading, .editor-toolbar-host-status, .editor-toolbar-slot) { display: inline-flex; flex: 0 0 auto; align-items: center; }
+  :is(.editor-toolbar-button, .editor-toolbar-glyph, .editor-toolbar-emoji, .editor-toolbar-close, .editor-toolbar-heading-sample) { display: inline-flex; align-items: center; justify-content: center; }
+  :is(.editor-toolbar-button, .editor-toolbar-icon, .editor-toolbar-close, .editor-toolbar-native-head, .editor-toolbar-search, .editor-toolbar-native-badge, .editor-toolbar-native-add) { flex: 0 0 auto; }
 
-  .editor-toolbar-host-leading,
-  .editor-toolbar-host-status {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-  }
-
-  .editor-toolbar-host-leading {
-    margin-right: 2px;
-  }
-
-  .editor-toolbar-host-status {
-    min-width: 0;
-    margin-right: 4px;
-  }
-
-  .editor-toolbar-slot {
-    position: relative;
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-  }
-
-  .editor-toolbar-slot-native {
-    margin-left: 4px;
-  }
+  .editor-toolbar-host-leading { margin-right: 2px; }
+  .editor-toolbar-host-status { min-width: 0; margin-right: 4px; }
+  .editor-toolbar-slot { position: relative; }
+  .editor-toolbar-slot-native { margin-left: 4px; }
 
   .editor-toolbar-button {
     position: relative;
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
     gap: 2px;
     width: 30px;
     height: 30px;
     padding: 0;
-    appearance: none;
-    background: transparent;
-    border: 0;
     border-radius: 8px;
     color: var(--editor-toolbar-ink);
     font: inherit;
-    cursor: pointer;
-    transition:
-      background-color 0.15s ease,
-      color 0.15s ease,
-      transform 0.1s ease,
-      opacity 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+
+    &:active:not(:disabled) { transform: translateY(1px) scale(0.97); background: var(--surface-active); }
+    &[aria-expanded="true"] { color: var(--editor-toolbar-ink-strong); background: var(--surface-active); }
+    &.is-active {
+      color: var(--focus);
+      background: color-mix(in srgb, var(--focus) 12%, transparent);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--focus) 24%, transparent);
+    }
+    &:disabled { opacity: 0.34; cursor: not-allowed; }
+    &:is(:hover, [aria-expanded="true"]) .editor-toolbar-chevron { opacity: 0.95; }
   }
 
-  .editor-toolbar-button:active:not(:disabled) {
-    transform: translateY(1px) scale(0.97);
-    background: var(--surface-active);
-  }
-
-  .editor-toolbar-button[aria-expanded="true"] {
-    color: var(--editor-toolbar-ink-strong);
-    background: var(--surface-active);
-  }
-
-  .editor-toolbar-button.is-active {
-    color: var(--focus);
-    background: color-mix(in srgb, var(--focus) 12%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--focus) 24%, transparent);
-  }
-
-  .editor-toolbar-button:disabled {
-    opacity: 0.34;
-    cursor: not-allowed;
-  }
-
-  .editor-toolbar-icon {
-    display: block;
-    flex: 0 0 auto;
-    width: 18px;
-    height: 18px;
-  }
+  .editor-toolbar-icon { display: block; width: 18px; height: 18px; }
 
   .editor-toolbar-glyph {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     width: 18px;
     height: 18px;
-    font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif);
     font-size: 14px;
     font-weight: 650;
     line-height: 1;
+
+    &.is-bold { font-size: 15px; font-weight: 850; letter-spacing: -0.03em; }
+    &.is-italic { padding-right: 1px; font: italic 700 16px/1 Georgia, "Times New Roman", serif; }
   }
 
-  .editor-toolbar-glyph.is-bold {
-    font-size: 15px;
-    font-weight: 850;
-    letter-spacing: -0.03em;
-  }
+  .editor-toolbar-heading-trigger { width: auto; min-width: 76px; gap: 4px; padding: 0 8px; }
+  .editor-toolbar-list-trigger { width: auto; gap: 0; padding: 0 4px; }
+  .editor-toolbar-insert-trigger { width: auto; gap: 4px; padding: 0 7px 0 6px; }
 
-  .editor-toolbar-glyph.is-italic {
-    padding-right: 1px;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 16px;
-    font-style: italic;
-    font-weight: 700;
-  }
-
-  .editor-toolbar-heading-trigger {
-    width: auto;
-    min-width: 76px;
-    gap: 4px;
-    padding: 0 8px;
-  }
-
-  .editor-toolbar-heading-label {
-    min-width: 0;
-    overflow: hidden;
-    font-size: 12.5px;
-    font-weight: 650;
-    letter-spacing: 0.005em;
-    line-height: 1.3;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .editor-toolbar-list-trigger {
-    width: auto;
-    gap: 0;
-    padding: 0 4px;
-  }
-
-  .editor-toolbar-insert-trigger {
-    width: auto;
-    gap: 4px;
-    padding: 0 7px 0 6px;
-  }
-
-  .editor-toolbar-insert-label {
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.005em;
-    white-space: nowrap;
-  }
-
-  .editor-toolbar-chevron {
-    width: 9px;
-    height: 9px;
-    margin-left: -1px;
-    opacity: 0.55;
-    transition: opacity 0.15s ease;
-  }
-
-  .editor-toolbar-button:hover .editor-toolbar-chevron,
-  .editor-toolbar-button[aria-expanded="true"] .editor-toolbar-chevron {
-    opacity: 0.95;
-  }
+  :is(.editor-toolbar-heading-label, .editor-toolbar-native-description) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .editor-toolbar-heading-label { min-width: 0; font-size: 12.5px; font-weight: 650; letter-spacing: 0.005em; line-height: 1.3; }
+  .editor-toolbar-insert-label { font-size: 12px; font-weight: 600; letter-spacing: 0.005em; white-space: nowrap; }
+  .editor-toolbar-chevron { width: 9px; height: 9px; margin-left: -1px; opacity: 0.55; transition: opacity 0.15s ease; }
 
   .editor-toolbar-components-trigger {
     width: auto;
@@ -214,91 +107,19 @@
     font-size: 12px;
     font-weight: 650;
     letter-spacing: 0.01em;
-  }
 
-  .editor-toolbar-components-trigger .editor-toolbar-icon {
-    width: 16px;
-    height: 16px;
-    color: var(--editor-toolbar-accent);
-  }
-
-  .editor-toolbar-components-label {
-    white-space: nowrap;
-  }
-
-  .editor-toolbar-components-trigger[aria-expanded="true"] {
-    border-color: color-mix(in srgb, var(--teal) 48%, transparent);
-    background: linear-gradient(135deg, color-mix(in srgb, var(--focus) 20%, transparent), color-mix(in srgb, var(--teal) 14%, transparent));
-    color: var(--ink);
-  }
-
-  .editor-toolbar-history {
-    display: flex;
-    align-items: center;
-    gap: 1px;
-    margin-left: auto;
-  }
-
-  /* Tooltips ----------------------------------------------------------- */
-
-  @media (hover: hover) and (pointer: fine) {
-    .editor-toolbar-button[data-tooltip]::after {
-      content: attr(data-tooltip);
-      position: absolute;
-      top: calc(100% + 7px);
-      left: 50%;
-      z-index: 90;
-      padding: 4px 7px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--ink) 22%, transparent);
+    .editor-toolbar-icon { width: 16px; height: 16px; color: var(--editor-toolbar-accent); }
+    &[aria-expanded="true"] {
+      border-color: color-mix(in srgb, var(--teal) 48%, transparent);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--focus) 20%, transparent), color-mix(in srgb, var(--teal) 14%, transparent));
       color: var(--ink);
-      font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
-      font-size: 11.5px;
-      font-weight: 500;
-      line-height: 1.4;
-      letter-spacing: 0;
-      white-space: nowrap;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transform: translate(-50%, -2px);
-      transition:
-        opacity 0.12s ease,
-        transform 0.12s ease,
-        visibility 0.12s ease;
-    }
-
-    .editor-toolbar-button[data-tooltip]:hover::after,
-    .editor-toolbar-button[data-tooltip]:focus-visible::after {
-      opacity: 1;
-      visibility: visible;
-      transform: translate(-50%, 0);
-    }
-
-    .editor-toolbar-button[aria-expanded="true"]::after {
-      display: none;
-    }
-
-    .editor-toolbar.is-menu-open .editor-toolbar-button[data-tooltip]::after {
-      display: none;
-    }
-
-    .editor-toolbar-history .editor-toolbar-button[data-tooltip]::after {
-      right: 0;
-      left: auto;
-      transform: translateY(-2px);
-    }
-
-    .editor-toolbar-history .editor-toolbar-button[data-tooltip]:hover::after,
-    .editor-toolbar-history .editor-toolbar-button[data-tooltip]:focus-visible::after {
-      transform: translateY(0);
     }
   }
 
-  /* Popovers ----------------------------------------------------------- */
+  .editor-toolbar-components-label { white-space: nowrap; }
+  .editor-toolbar-history { display: flex; align-items: center; gap: 1px; margin-left: auto; }
 
+  /* Popovers & menus */
   .editor-toolbar-popover {
     position: absolute;
     top: calc(100% + 6px);
@@ -316,225 +137,104 @@
     transform-origin: top left;
   }
 
-  .editor-toolbar-heading-menu {
-    width: min(204px, calc(100vw - 24px));
-    padding: 6px;
+  :is(.editor-toolbar-heading-menu, .editor-toolbar-list-menu, .editor-toolbar-insert-menu, .editor-toolbar-emoji-menu, .editor-toolbar-native-menu) {
+    width: min(var(--_w), calc(100vw - 24px));
   }
 
-  .editor-toolbar-list-menu {
-    width: min(220px, calc(100vw - 24px));
-    padding: 6px;
-  }
+  :is(.editor-toolbar-heading-menu, .editor-toolbar-list-menu, .editor-toolbar-insert-menu) { padding: 6px; }
+  .editor-toolbar-heading-menu { --_w: 204px; }
+  .editor-toolbar-list-menu { --_w: 220px; }
+  .editor-toolbar-insert-menu { --_w: 228px; }
 
-  .editor-toolbar-insert-menu {
-    width: min(228px, calc(100vw - 24px));
-    padding: 6px;
-  }
-
-  /* Menu items --------------------------------------------------------- */
-
-  .editor-toolbar-menu-item {
+  :is(.editor-toolbar-menu-item, .editor-toolbar-native-item) {
     display: flex;
     align-items: center;
-    gap: 9px;
     width: 100%;
-    min-height: 32px;
-    padding: 6px 9px;
-    appearance: none;
-    background: transparent;
-    border: 0;
-    border-radius: 7px;
     color: var(--ink-soft);
     font: inherit;
-    font-size: 12.5px;
     text-align: left;
-    cursor: pointer;
     transition: background-color 0.12s ease, color 0.12s ease;
   }
 
-  .editor-toolbar-menu-item:disabled {
-    opacity: 0.36;
-    cursor: not-allowed;
-  }
-
-  .editor-toolbar-menu-item[aria-checked="true"] {
-    color: var(--ink);
-    background: color-mix(in srgb, var(--focus) 12%, transparent);
-  }
-
-  .editor-toolbar-menu-item[aria-checked="true"]::after {
-    content: "✓";
-    margin-left: auto;
-    color: var(--focus);
-    font-size: 12px;
-    font-weight: 700;
-  }
-
-  .editor-toolbar-menu-icon {
-    width: 16px;
-    height: 16px;
-    color: var(--ink-muted);
-  }
-
-  .editor-toolbar-menu-item[aria-checked="true"] .editor-toolbar-menu-icon,
-  .editor-toolbar-menu-item:hover:not(:disabled) .editor-toolbar-menu-icon {
-    color: var(--focus);
-  }
-
-  .editor-toolbar-menu-divider {
-    height: 1px;
-    margin: 4px 6px;
-    background: var(--surface-hover);
-  }
-
-  .editor-toolbar-heading-item {
+  .editor-toolbar-menu-item {
     gap: 9px;
-    padding: 5px 8px;
+    min-height: 32px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    font-size: 12.5px;
+
+    &:disabled { opacity: 0.36; cursor: not-allowed; }
+    &[aria-checked="true"] {
+      color: var(--ink);
+      background: color-mix(in srgb, var(--focus) 12%, transparent);
+      &::after { content: "✓"; margin-left: auto; color: var(--focus); font-size: 12px; font-weight: 700; }
+    }
+    &:is([aria-checked="true"], :hover:not(:disabled)) .editor-toolbar-menu-icon { color: var(--focus); }
   }
 
-  .editor-toolbar-list-item,
-  .editor-toolbar-insert-item {
-    gap: 9px;
-  }
+  .editor-toolbar-menu-icon { width: 16px; height: 16px; color: var(--ink-muted); }
+  .editor-toolbar-menu-divider { height: 1px; margin: 4px 6px; background: var(--surface-hover); }
+  .editor-toolbar-heading-item { padding: 5px 8px; }
 
   .editor-toolbar-heading-sample {
-    display: inline-flex;
     flex: 0 0 26px;
-    align-items: center;
-    justify-content: center;
     color: var(--ink-muted);
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1;
+    font: 700 11px/1 Georgia, "Times New Roman", serif;
+
+    &.is-level-0 { font-family: inherit; font-size: 10px; letter-spacing: 0.06em; }
+    &:is(.is-level-1, .is-level-2) { color: var(--ink); }
+    &:is(.is-level-3, .is-level-4) { color: var(--ink-soft); }
+    &.is-level-1 { font-size: 15px; }
+    &.is-level-2 { font-size: 14px; }
+    &.is-level-3 { font-size: 13px; }
+    &.is-level-4 { font-size: 12px; }
+    &.is-level-5 { font-size: 11.5px; }
   }
 
-  .editor-toolbar-heading-sample.is-level-0 {
-    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
-    font-size: 10px;
-    letter-spacing: 0.06em;
-  }
-
-  .editor-toolbar-heading-sample.is-level-1 {
-    color: var(--ink);
-    font-size: 15px;
-  }
-
-  .editor-toolbar-heading-sample.is-level-2 {
-    color: var(--ink);
-    font-size: 14px;
-  }
-
-  .editor-toolbar-heading-sample.is-level-3 {
-    color: var(--ink-soft);
-    font-size: 13px;
-  }
-
-  .editor-toolbar-heading-sample.is-level-4 {
-    color: var(--ink-soft);
-    font-size: 12px;
-  }
-
-  .editor-toolbar-heading-sample.is-level-5 {
-    color: var(--ink-muted);
-    font-size: 11.5px;
-  }
-
-  .editor-toolbar-heading-sample.is-level-6 {
-    color: var(--ink-muted);
-    font-size: 11px;
-  }
-
-  /* Emoji panel -------------------------------------------------------- */
-
-  .editor-toolbar-emoji-menu {
-    width: min(300px, calc(100vw - 24px));
-    padding: 8px;
-  }
-
-  .editor-toolbar-emoji-grid {
-    display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 3px;
-  }
+  /* Emoji panel */
+  .editor-toolbar-emoji-menu { --_w: 300px; padding: 8px; }
+  .editor-toolbar-emoji-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
 
   .editor-toolbar-emoji {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     width: 100%;
     height: 30px;
     padding: 0;
-    appearance: none;
-    background: transparent;
-    border: 0;
     border-radius: 7px;
-    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-    font-size: 17px;
-    line-height: 1;
-    cursor: pointer;
+    font: 17px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
     transition: background-color 0.12s ease, transform 0.1s ease;
+
+    &:active { transform: scale(0.92); }
   }
 
-  .editor-toolbar-emoji:active {
-    transform: scale(0.92);
-  }
-
-  /* Native component picker -------------------------------------------- */
-
+  /* Native component picker */
   .editor-toolbar-native-menu {
+    --_w: 364px;
     right: 0;
     left: auto;
     display: flex;
     flex-direction: column;
-    width: min(364px, calc(100vw - 24px));
     max-height: min(430px, 72vh);
     padding: 8px;
     overflow: hidden;
     transform-origin: top right;
   }
 
-  .editor-toolbar-native-head {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 2px 2px 8px;
-  }
-
-  .editor-toolbar-native-title {
-    color: var(--ink);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.01em;
-  }
+  .editor-toolbar-native-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 2px 8px; }
+  .editor-toolbar-native-title { color: var(--ink); font-size: 13px; font-weight: 700; letter-spacing: 0.01em; }
 
   .editor-toolbar-close {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
     width: 28px;
     height: 28px;
     padding: 0;
-    appearance: none;
-    background: transparent;
-    border: 0;
     border-radius: 7px;
     color: var(--ink-muted);
-    cursor: pointer;
     transition: background-color 0.12s ease, color 0.12s ease;
-  }
 
-  .editor-toolbar-close .editor-toolbar-icon {
-    width: 14px;
-    height: 14px;
+    .editor-toolbar-icon { width: 14px; height: 14px; }
   }
 
   .editor-toolbar-search {
     display: flex;
-    flex: 0 0 auto;
     align-items: center;
     gap: 7px;
     margin-bottom: 6px;
@@ -543,19 +243,15 @@
     border: 1px solid var(--line);
     border-radius: 8px;
     transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+
+    &:focus-within {
+      background: var(--surface-active);
+      border-color: var(--focus);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 18%, transparent);
+    }
   }
 
-  .editor-toolbar-search:focus-within {
-    background: var(--surface-active);
-    border-color: var(--focus);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 18%, transparent);
-  }
-
-  .editor-toolbar-search-icon {
-    width: 15px;
-    height: 15px;
-    color: var(--ink-muted);
-  }
+  .editor-toolbar-search-icon { width: 15px; height: 15px; color: var(--ink-muted); }
 
   .editor-toolbar-search-input {
     flex: 1 1 auto;
@@ -571,16 +267,9 @@
     font: inherit;
     font-size: 12.5px;
     line-height: 1.4;
-  }
 
-  .editor-toolbar-search-input::placeholder {
-    color: var(--ink-muted);
-  }
-
-  .editor-toolbar-search-input::-webkit-search-decoration,
-  .editor-toolbar-search-input::-webkit-search-cancel-button {
-    -webkit-appearance: none;
-    appearance: none;
+    &::placeholder { color: var(--ink-muted); }
+    &::-webkit-search-decoration, &::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
   }
 
   .editor-toolbar-native-scroll {
@@ -592,92 +281,25 @@
     overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: var(--line-strong) transparent;
-  }
 
-  .editor-toolbar-native-scroll::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  .editor-toolbar-native-scroll::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .editor-toolbar-native-scroll::-webkit-scrollbar-thumb {
-    background: var(--line-strong);
-    border-radius: 999px;
-  }
-
-  .editor-toolbar-native-scroll::-webkit-scrollbar-thumb:hover {
-    background: var(--ink-muted);
+    &::-webkit-scrollbar { width: 6px; }
+    &::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 999px; }
+    &::-webkit-scrollbar-thumb:hover { background: var(--ink-muted); }
   }
 
   .editor-toolbar-native-group {
     padding: 2px 0 4px;
+    & + & { margin-top: 3px; padding-top: 6px; border-top: 1px solid var(--line); }
   }
 
-  .editor-toolbar-native-group + .editor-toolbar-native-group {
-    margin-top: 3px;
-    padding-top: 6px;
-    border-top: 1px solid var(--line);
-  }
-
-  .editor-toolbar-native-group-title {
-    margin: 2px 8px 5px;
-    color: var(--ink-muted);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-  }
-
-  .editor-toolbar-native-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    min-height: 42px;
-    padding: 7px 8px;
-    appearance: none;
-    background: transparent;
-    border: 0;
-    border-radius: 8px;
-    color: var(--ink-soft);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    transition: background-color 0.12s ease, color 0.12s ease;
-  }
-
-  .editor-toolbar-native-copy {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    gap: 1px;
-    min-width: 0;
-  }
-
-  .editor-toolbar-native-label {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--ink);
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1.35;
-  }
-
-  .editor-toolbar-native-description {
-    display: block;
-    overflow: hidden;
-    color: var(--ink-muted);
-    font-size: 12.5px;
-    line-height: 1.5;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+  .editor-toolbar-native-group-title { margin: 2px 8px 5px; color: var(--ink-muted); font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; }
+  .editor-toolbar-native-item { gap: 10px; min-height: 42px; padding: 7px 8px; border-radius: 8px; }
+  .editor-toolbar-native-copy { display: flex; flex: 1 1 auto; flex-direction: column; gap: 1px; min-width: 0; }
+  .editor-toolbar-native-label { display: flex; align-items: center; gap: 6px; color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.35; }
+  .editor-toolbar-native-description { display: block; color: var(--ink-muted); font-size: 12.5px; line-height: 1.5; }
 
   .editor-toolbar-native-badge {
-    flex: 0 0 auto;
     padding: 0 4px;
     border: 1px solid color-mix(in srgb, var(--teal) 28%, transparent);
     border-radius: 4px;
@@ -688,35 +310,47 @@
     line-height: 1.55;
   }
 
-  .editor-toolbar-native-add {
-    flex: 0 0 auto;
-    width: 14px;
-    height: 14px;
-    color: var(--ink-muted);
-    opacity: 0.35;
-    transition: color 0.12s ease, opacity 0.12s ease;
-  }
+  .editor-toolbar-native-add { width: 14px; height: 14px; color: var(--ink-muted); opacity: 0.35; transition: color 0.12s ease, opacity 0.12s ease; }
+  .editor-toolbar-menu-empty { margin: 16px 8px; color: var(--editor-toolbar-muted); font-size: 12px; line-height: 1.6; text-align: center; }
 
-  .editor-toolbar-menu-empty {
-    margin: 16px 8px;
-    color: var(--editor-toolbar-muted);
-    font-size: 12px;
-    line-height: 1.6;
-    text-align: center;
-  }
-
-  /* Hover -------------------------------------------------------------- */
-
+  /* Hover & tooltips */
   @media (hover: hover) and (pointer: fine) {
-    .editor-toolbar-button:hover:not(:disabled) {
-      color: var(--editor-toolbar-ink-strong);
-      background: var(--editor-toolbar-hover);
+    .editor-toolbar-button[data-tooltip]::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      top: calc(100% + 7px);
+      left: 50%;
+      z-index: 90;
+      padding: 4px 7px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--ink) 22%, transparent);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.4;
+      letter-spacing: 0;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate(-50%, -2px);
+      transition: opacity 0.12s ease, transform 0.12s ease, visibility 0.12s ease;
     }
 
-    .editor-toolbar-button.is-active:hover:not(:disabled) {
-      color: var(--ink);
-      background: color-mix(in srgb, var(--focus) 18%, transparent);
+    .editor-toolbar-button[data-tooltip]:is(:hover, :focus-visible)::after { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+
+    .editor-toolbar-button[aria-expanded="true"]::after,
+    .editor-toolbar.is-menu-open .editor-toolbar-button[data-tooltip]::after { display: none; }
+
+    .editor-toolbar-history .editor-toolbar-button[data-tooltip] {
+      &::after { right: 0; left: auto; transform: translateY(-2px); }
+      &:is(:hover, :focus-visible)::after { transform: translateY(0); }
     }
+
+    .editor-toolbar-button:hover:not(:disabled) { color: var(--editor-toolbar-ink-strong); background: var(--editor-toolbar-hover); }
+    .editor-toolbar-button.is-active:hover:not(:disabled) { color: var(--ink); background: color-mix(in srgb, var(--focus) 18%, transparent); }
 
     .editor-toolbar-components-trigger:hover:not(:disabled) {
       color: var(--ink);
@@ -724,95 +358,42 @@
       border-color: color-mix(in srgb, var(--focus) 50%, transparent);
     }
 
-    .editor-toolbar-emoji:hover {
-      background: var(--line);
-    }
+    .editor-toolbar-emoji:hover { background: var(--line); }
 
-    .editor-toolbar-menu-item:hover:not(:disabled) {
+    :is(.editor-toolbar-menu-item:not(:disabled), .editor-toolbar-native-item, .editor-toolbar-close):hover {
       color: var(--ink);
       background: var(--surface-hover);
     }
 
-    .editor-toolbar-native-item:hover {
-      color: var(--ink);
-      background: var(--surface-hover);
-    }
-
-    .editor-toolbar-native-item:hover .editor-toolbar-native-add {
-      color: var(--focus);
-      opacity: 1;
-    }
-
-    .editor-toolbar-close:hover {
-      color: var(--ink);
-      background: var(--surface-hover);
-    }
+    .editor-toolbar-native-item:hover .editor-toolbar-native-add { color: var(--focus); opacity: 1; }
   }
 
-  /* Focus -------------------------------------------------------------- */
-
-  .editor-toolbar-button:focus-visible,
-  .editor-toolbar-emoji:focus-visible,
-  .editor-toolbar-menu-item:focus-visible,
-  .editor-toolbar-native-item:focus-visible,
-  .editor-toolbar-close:focus-visible {
+  /* Focus */
+  :is(.editor-toolbar-button, .editor-toolbar-emoji, .editor-toolbar-menu-item, .editor-toolbar-native-item, .editor-toolbar-close):focus-visible {
     outline: 2px solid var(--editor-toolbar-focus);
     outline-offset: 2px;
   }
 
-  .editor-toolbar-emoji:focus-visible {
-    outline-offset: 1px;
-  }
+  .editor-toolbar-emoji:focus-visible { outline-offset: 1px; }
+  :is(.editor-toolbar-menu-item, .editor-toolbar-native-item):focus-visible { outline-offset: -2px; }
 
-  .editor-toolbar-menu-item:focus-visible,
-  .editor-toolbar-native-item:focus-visible {
-    outline-offset: -2px;
-  }
-
-  /* Motion ------------------------------------------------------------- */
-
+  /* Motion */
   @media (prefers-reduced-motion: reduce) {
-    .editor-toolbar-popover {
-      animation: none;
-    }
-
-    .editor-toolbar-button,
+    .editor-toolbar-popover { animation: none; }
     .editor-toolbar-button[data-tooltip]::after,
-    .editor-toolbar-emoji,
-    .editor-toolbar-menu-item,
-    .editor-toolbar-native-item,
-    .editor-toolbar-native-add,
-    .editor-toolbar-close {
+    :is(.editor-toolbar-button, .editor-toolbar-emoji, .editor-toolbar-menu-item, .editor-toolbar-native-item, .editor-toolbar-native-add, .editor-toolbar-close) {
       transition-duration: 0.01ms;
     }
-
-    .editor-toolbar-button:active:not(:disabled),
-    .editor-toolbar-emoji:active {
-      transform: none;
-    }
+    :is(.editor-toolbar-button:not(:disabled), .editor-toolbar-emoji):active { transform: none; }
   }
 }
 
 @keyframes editor-toolbar-pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(-4px) scale(0.985);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  from { opacity: 0; transform: translateY(-4px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes editor-toolbar-pop-up {
-  from {
-    opacity: 0;
-    transform: translateY(4px) scale(0.985);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  from { opacity: 0; transform: translateY(4px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }

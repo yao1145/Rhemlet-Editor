@@ -1,15 +1,4 @@
-/**
- * Public entry for the Reactive MD source editor.
- *
- * The CodeMirror 6 editor is the source implementation. `ReactiveMarkdownEditor`
- * and its `ReactiveMarkdownCodeEditor` alias share one component, so existing
- * CM6 consumers can migrate without a behaviour change.
- *
- * This module carries no CSS import, so consumers that only need the component
- * can tree-shake or server-render it. Import `reactive-md-editor/styles.css`
- * for the stylesheet, or use the package `./codemirror` entry.
- */
-
+/** Public entry for the Reactive MD source editor (no CSS side-effect import). */
 export {
   ReactiveMarkdownCodeEditor as ReactiveMarkdownEditor,
   ReactiveMarkdownCodeEditor,
@@ -25,14 +14,8 @@ export type {
 export type { SourceChange } from './codemirror/source-coordinates';
 export type { EditorSurface } from './contracts/surface';
 export type {
-  EditorEdit,
-  EditorComponentMode,
-  EditorImageInsertRequest,
-  EditorLocale,
-  EditorSelection,
-  EditorTheme,
-  EditorViewMode,
+  EditorEdit, EditorComponentMode, EditorImageInsertRequest,
+  EditorLocale, EditorSelection, EditorTheme, EditorViewMode,
 } from './contracts/types';
-
 export { MobileDocBar } from './mobile/mobile-doc-bar';
 export type { MobileDocBarLabels } from './mobile/mobile-doc-bar';

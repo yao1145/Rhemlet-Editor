@@ -1,8 +1,4 @@
-/* Per-document status bar and view switch. Desktop styling only.
-
-   Touch gesture handling and the phone-width touch targets live in
-   `src/mobile/mobile.css`, so this file carries no media query for narrow
-   screens. */
+/* Per-document status bar and view switch (desktop only; touch rules live in `src/mobile/mobile.css`). */
 
 .reactive-md-editor {
   .editor-status-bar {
@@ -19,29 +15,15 @@
     font-size: var(--text-sm);
   }
 
-  .editor-status-count {
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .editor-status-hint {
-    color: var(--ink-muted);
-    font-size: var(--text-xs);
-    text-align: center;
-  }
-
-  .editor-view-modes {
-    display: flex;
-    justify-self: end;
-    gap: var(--space-1);
-  }
+  .editor-status-count { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .editor-status-hint { color: var(--ink-muted); font-size: var(--text-xs); text-align: center; }
+  .editor-view-modes { display: flex; justify-self: end; gap: var(--space-1); }
 
   .editor-view-modes button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    /* The minimum is the shared large-control metric, not a touch rule. */
     min-height: var(--control-height-lg);
     min-width: var(--control-height-lg);
     padding: 0 14px;
@@ -53,24 +35,11 @@
     white-space: nowrap;
     cursor: pointer;
     transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard);
+
+    &:hover { background: var(--surface-hover); color: var(--ink); }
+    &[aria-pressed="true"] { background: var(--blue-soft); color: var(--focus); }
+    &:focus-visible { outline: var(--focus-outline); outline-offset: 2px; }
   }
 
-  .editor-view-modes button:hover {
-    background: var(--surface-hover);
-    color: var(--ink);
-  }
-
-  .editor-view-modes button[aria-pressed="true"] {
-    background: var(--blue-soft);
-    color: var(--focus);
-  }
-
-  .editor-view-modes button:focus-visible {
-    outline: var(--focus-outline);
-    outline-offset: 2px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .editor-view-modes button { transition: none; }
-  }
+  @media (prefers-reduced-motion: reduce) { .editor-view-modes button { transition: none; } }
 }
