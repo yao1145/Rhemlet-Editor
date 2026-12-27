@@ -45,6 +45,14 @@ describe('SourcePositionIndex', () => {
     const index = new SourcePositionIndex('x\n'.repeat(10000));
     for (let line = 1; line <= 10000; line++) expect(index.position((line - 1) * 2)).toEqual({ line, column: 1 });
   });
+
+  it('resolves backward and forward locations across a partially indexed source', () => {
+    const source = '😀\nalpha\r\nbeta\n\nend', index = new SourcePositionIndex(source);
+    for (const at of [1, 9, 4, 2, 8, source.length, 0, 14, 10, 3]) {
+      const prefix = source.slice(0, at);
+      expect(index.position(at)).toEqual({ line: prefix.split('\n').length, column: at - prefix.lastIndexOf('\n') });
+    }
+  });
 });
 
 describe('authoring selection projections', () => {

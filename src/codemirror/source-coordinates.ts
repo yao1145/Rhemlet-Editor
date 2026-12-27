@@ -13,10 +13,13 @@ export function spliceText(text:string,edits:readonly SourceChange[]):string{
 export class SourceCoordinates {
   readonly text:string;
   readonly preferredLineBreak:string;
+  /** Native CodeMirror history preserves the exact raw bytes for this model. */
+  readonly isCanonicalLF:boolean;
   private readonly rawEnds:number[]=[];
   private readonly viewEnds:number[]=[];
   constructor(readonly source:string,preferredLineBreak?:string){
     const firstCR=source.indexOf('\r');
+    this.isCanonicalLF=firstCR<0&&(preferredLineBreak??'\n')==='\n';
     if(firstCR<0){this.text=source;this.preferredLineBreak=preferredLineBreak??'\n';return;}
     const firstLF=preferredLineBreak===undefined?source.indexOf('\n'):-1;
     const firstEnd=firstCR+(source[firstCR+1]==='\n'?2:1);
@@ -44,13 +47,17 @@ export class SourceCoordinates {
     const at=clamp(Number.isFinite(offset)?Math.floor(offset):0,0,this.text.length);
     return at+this.before(this.viewEnds,at);
   }
-  apply(changes:readonly SourceChange[]):{source:string;changes:SourceChange[]}{
+  toSourceChanges(changes:readonly SourceChange[]):SourceChange[]{
     const ordered=changes.map(c=>({...c})).sort((a,b)=>a.from-b.from||a.to-b.to);
     const raw:SourceChange[]=[];let previous=0;
     for(const c of ordered){
       if(!Number.isSafeInteger(c.from)||!Number.isSafeInteger(c.to)||c.from<previous||c.to<c.from||c.to>this.text.length||typeof c.insert!=='string')throw new RangeError('Invalid or overlapping source change');
       raw.push({from:this.toSource(c.from),to:this.toSource(c.to),insert:c.insert.replace(/\r\n|\r|\n/g,this.preferredLineBreak)});previous=c.to;
     }
+    return raw;
+  }
+  apply(changes:readonly SourceChange[]):{source:string;changes:SourceChange[]}{
+    const raw=this.toSourceChanges(changes);
     return{source:spliceText(this.source,raw),changes:raw};
   }
 }

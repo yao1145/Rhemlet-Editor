@@ -140,6 +140,8 @@ export class CodeEditorController {
       invertedEffects.of(tr=>{
         if(!tr.docChanged&&!tr.effects.some(e=>e.is(rawSource)))return [];
         const previous=tr.startState.field(this.coordinates),next=tr.state.field(this.coordinates);
+        // Native LF undo is exact. Avoid rebuilding and comparing a whole document per keystroke.
+        if(previous.isCanonicalLF&&next.isCanonicalLF)return [];
         // Retain a raw snapshot only when undo would lose a noncanonical line ending.
         return next.apply(collectChanges(tr.changes.invert(tr.startState.doc))).source===previous.source?[]:[rawSource.of(previous.source)];
       }),
@@ -249,7 +251,7 @@ export class CodeEditorController {
       if(this.pendingExternal?.reset)return;
       const baseRevision=this.revision++;
       const changes=update.transactions.some(tr=>tr.effects.some(e=>e.is(rawSource)))
-        ?difference(previous.source,next.source):previous.apply(collectChanges(update.changes)).changes;
+        ?difference(previous.source,next.source):previous.toSourceChanges(collectChanges(update.changes));
       this.options.onChange(next.source,{previousSource:previous.source,baseRevision,revision:this.revision,source:next.source,changes,selection:this.selection(update.state),composing:update.view.compositionStarted});
     }
     if(update.docChanged||update.selectionSet||update.focusChanged)this.emit();

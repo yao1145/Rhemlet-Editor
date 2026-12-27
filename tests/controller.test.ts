@@ -8,6 +8,7 @@ import { createLocalConfig, defineLocalTheme } from '@rhemlet/engine/sdk';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { CompletionRequest, CompletionResponse } from '../src/codemirror/completion-query';
 import { CodeEditorController, type ControllerOptions } from '../src/codemirror/controller';
+import { SourceCoordinates } from '../src/codemirror/source-coordinates';
 import type { EditorTransaction } from '../src/codemirror/types';
 
 const controllers: CodeEditorController[] = [];
@@ -52,6 +53,39 @@ const makeIssue = (message: string, start: number, end: number, line = 1, column
 });
 
 describe('CodeEditorController', () => {
+  it('materializes a long LF source only once for a local edit and retains raw edit ranges', () => {
+    const block = 'A paragraph with enough text to span many editor chunks.\n\n';
+    const source = block.repeat(4600);
+    const { controller, transactions } = create(source, { authoring: false });
+    const at = block.length * 2300;
+    const changes = [{ from: at, to: at + 1, insert: '文' }, { from: at + 4, to: at + 4, insert: '\n' }];
+    const applied = vi.spyOn(SourceCoordinates.prototype, 'apply');
+    try {
+      controller.view.dispatch({ changes, userEvent: 'input.type' });
+      expect(applied).toHaveBeenCalledTimes(1);
+      expect(transactions).toHaveLength(1);
+      const edited = source.slice(0, at) + '文' + source.slice(at + 1, at + 4) + '\n' + source.slice(at + 4);
+      expect(transactions[0]).toMatchObject({ previousSource: source, source: edited, changes });
+      controller.undo();
+      expect(controller.source).toBe(source);
+      controller.redo();
+      expect(controller.source).toBe(edited);
+    } finally {
+      applied.mockRestore();
+    }
+  });
+
+  it('restores nonpreferred raw line endings removed by a native edit', () => {
+    const source = '一\r\n二\n三\r四';
+    const { controller } = create(source, { authoring: false });
+    controller.view.dispatch({ changes: { from: 3, to: 6, insert: '!' }, userEvent: 'input.type' });
+    expect(controller.source).toBe('一\r\n二!四');
+    controller.undo();
+    expect(controller.source).toBe(source);
+    controller.redo();
+    expect(controller.source).toBe('一\r\n二!四');
+  });
+
   it('publishes decorations and lint in one update and clears them on reset', () => {
     const source = '<number bind="n" label="Value" initial="2">\n\n{{ n }}';
     const analysis = analyzeLocalSource(source);
