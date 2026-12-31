@@ -77,7 +77,7 @@
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.43.15",
     "@lezer/highlight": "1.2.5",
-    "@rhemlet/engine": "file:vendor/rhemlet-engine-0.12.2-8843d8e069e1.tgz",
+    "@rhemlet/engine": "file:vendor/rhemlet-engine-0.12.2-39fec4650306.tgz",
     "@types/node": "26.6.5",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",

@@ -188,7 +188,7 @@ describe('CodeEditorController', () => {
 
   it('folds an analyzed macro body without including its opening or closing tags', () => {
     const source = [
-      '<!-- rhemlet: local-draft-4 + macros -->', '<macro name="room">',
+      '<!-- rhemlet: v1 + macros -->', '<macro name="room">',
       'Ordinary text', '</macro>', '<use macro="room">',
     ].join('\r\n');
     const { controller } = create(source, { authoring: true });
@@ -200,7 +200,7 @@ describe('CodeEditorController', () => {
   });
 
   it('keeps analyzed decorations through an edit and clears them on an empty update', () => {
-    const source = ['<!-- rhemlet: local-draft-4 + macros -->', '<macro name="room">', 'Text', '</macro>'].join('\r\n');
+    const source = ['<!-- rhemlet: v1 + macros -->', '<macro name="room">', 'Text', '</macro>'].join('\r\n');
     const { controller } = create(source, { authoring: true });
     controller.setAnalysis(analyzeLocalSource(source), source);
     const tokens = () => controller.view.dom.querySelectorAll('.author-token').length;
