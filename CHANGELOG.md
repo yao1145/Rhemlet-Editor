@@ -2,9 +2,14 @@
 
 **English** · [中文](CHANGELOG-ch.md)
 
-## Rhemlet namespace migration (candidate)
+## 0.6.0 (2026-12-31)
 
-The package is now `@rhemlet/editor@0.5.2` and requires `@rhemlet/engine@^0.12.2`. Component names and props are unchanged. See [Migrating an existing editor](README.md#migrating-an-existing-editor) for import paths and CSS selectors.
+First release under the `@rhemlet/editor` package name. Requires `@rhemlet/engine@^0.13.0`. Component names and props are unchanged; see [Migrating an existing editor](README.md#migrating-an-existing-editor) for import paths and CSS selectors.
+
+### Changed
+
+- Built the analysis Workers with engine `0.13.0` (`v1` syntax with `local-draft-4` compatibility).
+- Avoided rebuilding long sources for edit metadata and undo: `SourcePositionIndex` indexes LF offsets on demand, `CodeEditorController` skips full-document snapshot comparisons for canonical LF undo, and `SourceCoordinates.toSourceChanges` maps edit ranges without splicing a full source string.
 
 Entries below describe releases under their original package names.
 

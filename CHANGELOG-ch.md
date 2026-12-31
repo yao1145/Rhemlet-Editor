@@ -2,9 +2,14 @@
 
 **中文** · [English](CHANGELOG.md)
 
-## Rhemlet 包名迁移（候选版）
+## 0.6.0（2026-12-31）
 
-包名变为 `@rhemlet/editor@0.5.2`，引擎依赖变为 `@rhemlet/engine@^0.12.2`。组件名与 props 保持不变。导入路径与 CSS 选择器对照见[迁移现有编辑器](README-ch.md#迁移现有编辑器)。
+`@rhemlet/editor` 包名下的首个版本，要求 `@rhemlet/engine@^0.13.0`。组件名与 props 保持不变，导入路径与 CSS 选择器对照见[迁移现有编辑器](README-ch.md#迁移现有编辑器)。
+
+### 变更
+
+- 使用引擎 `0.13.0` 构建分析 Worker（支持 `v1` 语法并兼容 `local-draft-4`）。
+- 避免为编辑元数据与撤销操作重建长源码：`SourcePositionIndex` 按需建立 LF 行偏移索引，`CodeEditorController` 对规范 LF 换行跳过全量文档快照比较，`SourceCoordinates.toSourceChanges` 在不拼接完整源码字符串的情况下映射编辑范围。
 
 以下历史版本沿用当时的包名。
 
