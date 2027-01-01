@@ -80,7 +80,7 @@ export interface ToolbarButtonProps {
 }
 
 export function ToolbarButton({
-  toolbarId, label, tabStop, onFocus, onClick, children,
+  toolbarId, label, onFocus, onClick, children,
   className, disabled, expanded, popup, controls, pressed, active, onKeyDown,
 }: ToolbarButtonProps) {
   return (
@@ -88,7 +88,7 @@ export function ToolbarButton({
       type="button" data-toolbar-item="true" data-toolbar-id={toolbarId} data-tooltip={label}
       className={`editor-toolbar-button${className ? ` ${className}` : ''}${active ? ' is-active' : ''}`}
       aria-label={label} aria-pressed={pressed} aria-expanded={expanded} aria-haspopup={popup} aria-controls={controls}
-      disabled={disabled} tabIndex={tabStop ? 0 : -1} onFocus={onFocus}
+      disabled={disabled} onFocus={onFocus}
       onMouseDown={popup ? undefined : keepEditorFocus} onClick={onClick} onKeyDown={onKeyDown}
     >
       {children}

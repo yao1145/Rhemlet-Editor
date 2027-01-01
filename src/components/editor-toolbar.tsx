@@ -135,13 +135,23 @@ export function EditorToolbar({
   useEffect(() => {
     if (!openMenu) return;
     const onPointer = (e: PointerEvent) => { if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpenMenu(null); };
+    const onFocusIn = (e: FocusEvent) => {
+      const target = e.target as Node | null;
+      if (!target || menuPanelRef.current?.contains(target) || target === getMenuTrigger(openMenu)) return;
+      setOpenMenu(null);
+    };
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       e.preventDefault(); e.stopPropagation(); setOpenMenu(null); getMenuTrigger(openMenu)?.focus();
     };
     document.addEventListener('pointerdown', onPointer, true);
+    document.addEventListener('focusin', onFocusIn, true);
     document.addEventListener('keydown', onKey, true);
-    return () => { document.removeEventListener('pointerdown', onPointer, true); document.removeEventListener('keydown', onKey, true); };
+    return () => {
+      document.removeEventListener('pointerdown', onPointer, true);
+      document.removeEventListener('focusin', onFocusIn, true);
+      document.removeEventListener('keydown', onKey, true);
+    };
   }, [openMenu, getMenuTrigger]);
 
   useEffect(() => {
