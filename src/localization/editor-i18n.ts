@@ -9,7 +9,6 @@ const EN_CHROME = {
   sourceLabel: 'Rhemlet source', region: 'Source editor',
   previewRegion: 'Document preview', viewLabel: 'Editor view',
   count: (value: string) => `${value} ${value === '1' ? 'character' : 'characters'}`,
-  keyboardHint: 'Press Esc, then Tab to reach the toolbar',
   edit: 'Edit', split: 'Split', preview: 'Preview',
 };
 
@@ -47,7 +46,6 @@ export const EDITOR_CHROME_COPY: Record<EditorLocale, EditorChromeCopy> = {
     sourceLabel: 'Rhemlet 源码', region: '源码编辑器',
     previewRegion: '文档预览', viewLabel: '编辑器视图',
     count: (value) => `${value} 字`,
-    keyboardHint: '按 Esc 再 Tab 可到工具条',
     edit: '编辑', split: '并排', preview: '预览',
   },
 };

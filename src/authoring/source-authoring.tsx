@@ -295,7 +295,6 @@ export function AuthoringPanel({
           <ActionButton className="authoring-button authoring-primary" data-authoring-action="rename" disabled={disabled||!activeBinding} onClick={handleRename} title={copy.renameTitle}>{copy.renameAction}</ActionButton>
         </div>
         {renameError?<p className="authoring-error" role="alert">{renameError}</p>:null}
-        <p className="authoring-hint">{copy.renameHint}</p>
       </div>
 
       {status?<p className="authoring-status" data-authoring-status="true" role="status">{status}</p>:null}

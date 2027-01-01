@@ -236,7 +236,6 @@
 
   .authoring-error { --authoring-tone: var(--danger); --authoring-tone-border: 28%; display: flex; align-items: flex-start; padding: 6px 9px; border-radius: 8px; &::before { margin-top: 5px; } }
   .authoring-status { --authoring-tone: var(--success); --authoring-tone-border: 26%; display: inline-flex; align-items: center; justify-self: start; padding: 6px 10px; border-radius: var(--radius-pill); }
-  .authoring-hint { margin: 0; color: var(--ink-muted); font-size: 11px; line-height: var(--leading-snug); }
 
   /* Completion list */
   .authoring-completion {
