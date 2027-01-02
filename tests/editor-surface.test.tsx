@@ -499,3 +499,47 @@ describe('createCompletionWorker', () => {
     expect(second.worker.terminate).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('toolbar Escape -> Tab focus exit and Tab traversal', () => {
+  it('moves focus from CodeMirror to the first visible enabled toolbar button on Escape then Tab', () => {
+    const { host, root } = createMount();
+    const ref = createRef<ReactiveMarkdownCodeEditorHandle>();
+    act(() => root.render(
+      <ReactiveMarkdownCodeEditor ref={ref} value="hello" onChange={() => {}} analysis={null} />,
+    ));
+
+    const buttons = Array.from(host.querySelectorAll<HTMLButtonElement>('.editor-toolbar [data-toolbar-item="true"]'));
+    expect(buttons.length).toBeGreaterThan(2);
+    // All toolbar buttons stay natively Tab-traversable (no roving tabindex="-1").
+    for (const button of buttons) expect(button.getAttribute('tabindex')).toBeNull();
+
+    // Hide the first toolbar button and disable the second to confirm Escape -> Tab skips both.
+    buttons[0].style.display = 'none';
+    buttons[1].disabled = true;
+    const expectedTarget = buttons[2];
+
+    const view = EditorView.findFromDOM(ref.current!.getEditorElement()!)!;
+    view.focus();
+    expect(runScopeHandlers(view, new KeyboardEvent('keydown', { key: 'Escape' }), 'editor')).toBe(true);
+    expect(runScopeHandlers(view, new KeyboardEvent('keydown', { key: 'Tab' }), 'editor')).toBe(true);
+    expect(document.activeElement).toBe(expectedTarget);
+  });
+
+  it('does not attach ResizeObserver or window resize listeners for toolbar tabindex', () => {
+    const observe = vi.fn();
+    const addListener = vi.spyOn(window, 'addEventListener');
+    vi.stubGlobal('ResizeObserver', class {
+      observe = observe;
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    });
+    try {
+      mountToolbar();
+      expect(observe).not.toHaveBeenCalled();
+      expect(addListener.mock.calls.some(([type]) => type === 'resize')).toBe(false);
+    } finally {
+      addListener.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+});

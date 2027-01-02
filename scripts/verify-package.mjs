@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -8,6 +8,7 @@ import { build } from 'vite';
 import { EDITOR, ENGINE, peerArchiveOverride } from './release-identity.mjs';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const consumer = mkdtempSync(join(tmpdir(), 'rhemlet-editor-consumer-'));
+try {
 function run(args, cwd=root) {
   const r=spawnSync(process.execPath,args,{cwd,encoding:'utf8'});
   assert.equal(r.status,0,r.stdout+'\n'+r.stderr); return r.stdout;
@@ -135,3 +136,6 @@ for(const prefix of ['analysis-worker','analysis-v3-worker','completion-worker']
   assert.ok(!/from\s*['"]@rhemlet\/engine(?:\/[^'"]*)?['"]/.test(source),'Worker still has unresolved package imports');
 }
 console.log('Packed editor SSR, entry identity, Worker asset and NodeNext declarations passed: '+consumer);
+} finally {
+  rmSync(consumer, { recursive: true, force: true });
+}

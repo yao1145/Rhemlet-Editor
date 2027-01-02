@@ -7,8 +7,8 @@ export interface CompactToolbarOverflowProps {
   menuRef: RefObject<HTMLDivElement | null>;
   open: boolean;
   placement: CSSProperties | null;
-  tabStop: boolean;
-  onFocus(): void;
+  tabStop?: boolean;
+  onFocus?(): void;
   onToggle(): void;
   onKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>): void;
   disabled: boolean;

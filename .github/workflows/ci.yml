@@ -11,13 +11,20 @@ concurrency:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node-version: ['22', '24']
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: ${{ matrix.node-version }}
           cache: npm
       - run: npm ci --strict-peer-deps
       - run: npm run check
+      - if: runner.os == 'Linux' && matrix.node-version == '24'
+        run: npm run notices && git diff --exit-code -- THIRD_PARTY_NOTICES.md

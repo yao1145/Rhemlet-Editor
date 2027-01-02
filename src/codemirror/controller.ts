@@ -1,8 +1,10 @@
-import {Annotation,Compartment,EditorSelection,EditorState,StateEffect,StateField,Transaction,type ChangeSet,type Extension} from '@codemirror/state';
+import {Annotation,Compartment,EditorSelection,EditorState,Prec,StateEffect,StateField,Transaction,type ChangeSet,type Extension} from '@codemirror/state';
 import {Decoration,EditorView,ViewPlugin,keymap,lineNumbers,drawSelection,highlightActiveLine,highlightActiveLineGutter,placeholder,type DecorationSet,type ViewUpdate} from '@codemirror/view';
 import {defaultKeymap,history,historyKeymap,invertedEffects,isolateHistory,undo,redo,undoDepth,redoDepth,indentWithTab} from '@codemirror/commands';
-import {foldKeymap,foldService,syntaxHighlighting} from '@codemirror/language';
-import {markdown} from '@codemirror/lang-markdown';
+import {Language,LanguageSupport,foldKeymap,foldService,syntaxHighlighting} from '@codemirror/language';
+import {markdownKeymap,markdownLanguage,pasteURLAsLink} from '@codemirror/lang-markdown';
+import {parser as htmlParser} from '@lezer/html';
+import {MarkdownParser,parseCode} from '@lezer/markdown';
 import {searchKeymap} from '@codemirror/search';
 import {diagnosticCount,lintGutter,setDiagnostics,setDiagnosticsEffect} from '@codemirror/lint';
 import {closeCompletion} from '@codemirror/autocomplete';
@@ -54,7 +56,33 @@ function difference(before:string,after:string):SourceChange[]{
 }
 // A single splice is an edit unless it replaces most of both documents.
 const related=(before:string,after:string,c:SourceChange)=>c.to-c.from<=before.length/2||c.insert.length<=after.length/2;
-const toolbarTarget=(view:EditorView)=>view.dom.closest('.rhemlet-editor')?.querySelector<HTMLButtonElement>('.editor-toolbar [tabindex="0"]:not(:disabled)');
+const htmlOnlyParser=htmlParser.configure({dialect:'noMatch'});
+// Use GFM markdown + bare @lezer/html so @codemirror/lang-html's JS/CSS parsers stay out of the bundle.
+const markdownWithHtml=new LanguageSupport(
+  new Language(markdownLanguage.data,(markdownLanguage.parser as MarkdownParser).configure(parseCode({htmlParser:htmlOnlyParser})),[],'markdown'),
+  [pasteURLAsLink,Prec.high(keymap.of(markdownKeymap))],
+);
+const isVisibleToolbarButton=(button:HTMLButtonElement)=>{
+  if(button.hidden||button.getAttribute('aria-hidden')==='true')return false;
+  const win=button.ownerDocument.defaultView;
+  for(let el:HTMLElement|null=button;el;el=el.parentElement){
+    if(el.hidden)return false;
+    if(win){
+      const style=win.getComputedStyle(el);
+      if(style.display==='none'||style.visibility==='hidden'||style.visibility==='collapse')return false;
+    }
+    if(el.classList.contains('editor-toolbar'))break;
+  }
+  return true;
+};
+const toolbarTarget=(view:EditorView)=>{
+  const toolbar=view.dom.closest('.rhemlet-editor')?.querySelector('.editor-toolbar');
+  if(!toolbar)return null;
+  for(const button of toolbar.querySelectorAll<HTMLButtonElement>('[data-toolbar-item="true"]:not(:disabled)')){
+    if(isVisibleToolbarButton(button))return button;
+  }
+  return null;
+};
 
 // Keep prior marks only away from edited ranges while newer analysis is pending.
 function retainUnchanged(decorations:DecorationSet,update:ViewUpdate):DecorationSet{
@@ -162,7 +190,7 @@ export class CodeEditorController {
         }},
         indentWithTab,...defaultKeymap,...historyKeymap,...searchKeymap,...foldKeymap,
       ]),
-      markdown(),syntaxHighlighting(sourceHighlightStyle),EditorView.lineWrapping,lintGutter(),visibleAnalysis,
+      markdownWithHtml,syntaxHighlighting(sourceHighlightStyle),EditorView.lineWrapping,lintGutter(),visibleAnalysis,
       foldService.of((state,start,end)=>{
         const model=state.field(this.coordinates);
         if(!this.options.authoring||this.analysis?.model!==model)return null;
@@ -315,6 +343,17 @@ export class CodeEditorController {
     const next=new SourceCoordinates(edit.value),changes=difference(this.model.text,next.text);
     this.view.dispatch({changes:changes.length?changes:undefined,effects:rawSource.of(edit.value),selection:EditorSelection.single(next.toView(edit.selection.start),next.toView(edit.selection.end)),annotations:[programmatic.of(true),isolateHistory.of('full')]});
     this.view.focus();
+  }
+  insertText(text:string){
+    if(this.options.disabled||this.options.readOnly||this.disposed||this.composing||this.pendingExternal?.reset)return;
+    if(this.model.isCanonicalLF&&!text.includes('\r')){
+      const {from,to}=this.view.state.selection.main,at=from+text.length;
+      this.view.dispatch({changes:{from,to,insert:text},selection:EditorSelection.single(at,at),annotations:[programmatic.of(true),isolateHistory.of('full')]});
+      this.view.focus();
+      return;
+    }
+    const sel=this.selection(),at=sel.start+text.length;
+    this.edit({value:this.source.slice(0,sel.start)+text+this.source.slice(sel.end),selection:{start:at,end:at}});
   }
   focus(selection?:SourceSelection,revealPanelTarget=false){
     if(this.disposed||this.options.disabled||this.pendingExternal?.reset||this.composing)return;

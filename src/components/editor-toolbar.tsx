@@ -5,7 +5,7 @@
  * which owns history, focus restoration, and the controlled value.
  */
 import {
-  useCallback, useEffect, useId, useLayoutEffect, useRef, useState,
+  useCallback, useEffect, useId, useRef, useState,
   type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactElement, type ReactNode,
 } from 'react';
 import {
@@ -94,7 +94,6 @@ export function EditorToolbar({
   const searchRef = useRef<HTMLInputElement>(null), emojiGridRef = useRef<HTMLDivElement>(null);
   const pendingMenuFocus = useRef<MenuEdge | null>(null), formatFrame = useRef<number | null>(null);
   const [openMenu, setOpenMenu] = useState<MenuId | null>(null);
-  const [tabStopId, setTabStopId] = useState('heading');
   const [searchReset, setSearchReset] = useState(0);
   const [formatState, setFormatState] = useState<EditorFormatState>(INITIAL_FORMAT_STATE);
   const [menuPlacement, setMenuPlacement] = useState<CSSProperties | null>(null);
@@ -167,26 +166,6 @@ export function EditorToolbar({
     return () => window.cancelAnimationFrame(frame);
   }, [openMenu]);
 
-  const syncTabStop = useCallback(() => {
-    const items = getToolbarButtons(rootRef.current);
-    if (items.length) setTabStopId((cur) => items.some((i) => i.dataset.toolbarId === cur) ? cur : items[0]?.dataset.toolbarId ?? 'heading');
-  }, []);
-
-  // Resolve actual visibility after layout rather than measuring before CodeMirror attaches.
-  useLayoutEffect(() => {
-    window.addEventListener('resize', syncTabStop);
-    const root = rootRef.current;
-    if (!root || typeof ResizeObserver === 'undefined') {
-      syncTabStop();
-      return () => window.removeEventListener('resize', syncTabStop);
-    }
-    const observer = new ResizeObserver(syncTabStop);
-    observer.observe(root);
-    return () => { window.removeEventListener('resize', syncTabStop); observer.disconnect(); };
-  }, [syncTabStop]);
-
-  useLayoutEffect(() => { if (tabStopId !== 'heading') syncTabStop(); }, [openMenu, canUndo, canRedo, tabStopId, syncTabStop]);
-
   const commitEdit = useCallback((edit: EditorEdit) => {
     if (disabled) return;
     setOpenMenu(null); onEdit(edit); queueFormatSync();
@@ -242,7 +221,7 @@ export function EditorToolbar({
     });
   };
 
-  const navProps = (id: string) => ({ toolbarId: id, tabStop: tabStopId === id, onFocus: () => setTabStopId(id) });
+  const navProps = (id: string) => ({ toolbarId: id });
   const renderMenuSlot = (
     id: MenuId,
     label: string,
@@ -367,8 +346,8 @@ export function EditorToolbar({
 
       <NativeComponentPicker
         editorSurface={editorSurface} compileOptions={compileOptions} locale={locale} compact={compact} disabled={disabled}
-        open={openMenu === 'native'} tabStop={tabStopId === 'components'} menuId={menuId('native')} menuPanelRef={menuPanelRef}
-        searchRef={searchRef} searchReset={searchReset} onFocus={() => setTabStopId('components')} onToggle={() => toggleMenu('native')}
+        open={openMenu === 'native'} menuId={menuId('native')} menuPanelRef={menuPanelRef}
+        searchRef={searchRef} searchReset={searchReset} onToggle={() => toggleMenu('native')}
         onTriggerKeyDown={(event) => handleTriggerKeyDown('native', event)} onInsert={commitEdit}
         onClose={() => { setOpenMenu(null); getMenuTrigger('native')?.focus(); }}
       />
@@ -382,7 +361,7 @@ export function EditorToolbar({
         ))}
         {compact?.overflow({
           menuId: menuId('more'), menuRef: menuPanelRef, open: openMenu === 'more', placement: menuPlacement,
-          tabStop: tabStopId === 'more', onFocus: () => setTabStopId('more'), onToggle: () => toggleMenu('more'),
+          onToggle: () => toggleMenu('more'),
           onKeyDown: (event) => handleTriggerKeyDown('more', event),
           disabled, canUndo, canRedo, onUndo: handleUndo, onRedo: handleRedo, showExport, onExport: handleExport, status,
         })}

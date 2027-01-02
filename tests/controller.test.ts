@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { completionStatus, currentCompletions, startCompletion } from '@codemirror/autocomplete';
-import { foldable } from '@codemirror/language';
+import { foldable, syntaxTree } from '@codemirror/language';
 import { forEachDiagnostic } from '@codemirror/lint';
 import { activateHover, runScopeHandlers } from '@codemirror/view';
 import { analyzeLocalSource, createLocalAuthoringLookup } from '@rhemlet/engine/authoring';
@@ -400,6 +400,21 @@ describe('CodeEditorController', () => {
     controller.edit({ value: 'changed', selection: { start: 0, end: 0 } });
     expect(controller.source).toBe('fixed');
     expect(transactions).toHaveLength(0);
+  });
+
+  it('supports GFM strikethrough, HTML tag parsing, and markdown list continuation', () => {
+    const source = '- item\n~~gone~~\n<number bind="n">';
+    const { controller } = create(source);
+    const tree = syntaxTree(controller.view.state);
+    expect(tree.resolveInner(source.indexOf('gone') + 1).name).toBe('Strikethrough');
+    expect(tree.resolveInner(source.indexOf('number') + 1).name).toBe('TagName');
+    expect(tree.resolveInner(source.indexOf('bind') + 1).name).toBe('AttributeName');
+    expect([...controller.view.dom.querySelectorAll('.rhm-syntax-tag')].map(el => el.textContent)).toContain('number');
+    expect(controller.view.dom.querySelector('.rhm-syntax-attribute')?.textContent).toBe('bind');
+    expect([...controller.view.dom.querySelectorAll('.rhm-syntax-markdown')].map(el => el.textContent)).toContain('gone');
+    controller.view.dispatch({ selection: { anchor: 6 } });
+    expect(key(controller, 'Enter')).toBe(true);
+    expect(controller.source.startsWith('- item\n- ')).toBe(true);
   });
 
   it('preserves engine diagnostics and shows localized severity on hover', async () => {

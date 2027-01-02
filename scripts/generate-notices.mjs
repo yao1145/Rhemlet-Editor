@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 // Markdown is bundled by core; renderer code highlighting bundles lowlight.
 // The standalone IIFE also bundles React/DOM.
-const roots = ['@codemirror/commands','@codemirror/lang-markdown','@codemirror/language','@codemirror/lint','@codemirror/search','@codemirror/state','@codemirror/view','@lezer/highlight'];
+const roots = ['@codemirror/autocomplete','@codemirror/commands','@codemirror/lang-markdown','@codemirror/language','@codemirror/lint','@codemirror/search','@codemirror/state','@codemirror/view','@lezer/highlight','@lezer/html','@lezer/markdown'];
 const visited = new Map();
 async function findPackage(name, from) {
   let current = from;

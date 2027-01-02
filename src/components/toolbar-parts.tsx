@@ -65,8 +65,8 @@ export const keepEditorFocus = (event: ReactMouseEvent<HTMLButtonElement>): void
 export interface ToolbarButtonProps {
   toolbarId: string;
   label: string;
-  tabStop: boolean;
-  onFocus(): void;
+  tabStop?: boolean;
+  onFocus?(): void;
   onClick(): void;
   children: ReactNode;
   className?: string;

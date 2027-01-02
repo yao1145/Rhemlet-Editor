@@ -19,12 +19,10 @@ interface NativeComponentPickerProps {
   compact?: CompactToolbarChrome;
   disabled: boolean;
   open: boolean;
-  tabStop: boolean;
   menuId: string;
   menuPanelRef: RefObject<HTMLDivElement | null>;
   searchRef: RefObject<HTMLInputElement | null>;
   searchReset: number;
-  onFocus(): void;
   onToggle(): void;
   onTriggerKeyDown(event: KeyboardEvent<HTMLButtonElement>): void;
   onClose(): void;
@@ -33,8 +31,8 @@ interface NativeComponentPickerProps {
 
 /** Component catalog and its search surface; the parent owns toolbar/menu coordination. */
 export function NativeComponentPicker({
-  editorSurface, compileOptions, locale, compact, disabled, open, tabStop, menuId,
-  menuPanelRef, searchRef, searchReset, onFocus, onToggle, onTriggerKeyDown, onClose, onInsert,
+  editorSurface, compileOptions, locale, compact, disabled, open, menuId,
+  menuPanelRef, searchRef, searchReset, onToggle, onTriggerKeyDown, onClose, onInsert,
 }: NativeComponentPickerProps) {
   const copy = EDITOR_TOOLBAR_COPY[locale];
   const [query, setQuery] = useState('');
@@ -76,7 +74,7 @@ export function NativeComponentPicker({
     <div className="editor-toolbar-slot editor-toolbar-slot-native">
       <ToolbarButton
         toolbarId="components" label={copy.componentsTriggerLabel} className="editor-toolbar-components-trigger"
-        tabStop={tabStop} onFocus={onFocus} disabled={disabled} popup="dialog" expanded={open}
+        disabled={disabled} popup="dialog" expanded={open}
         controls={menuId} onClick={onToggle} onKeyDown={onTriggerKeyDown}
       >
         {compact?.componentsContent() ?? (

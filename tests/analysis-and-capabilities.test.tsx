@@ -356,6 +356,57 @@ describe('analysis observer boundary', () => {
     expect(observer.diagnostics).toHaveLength(diagnosed);
     expect(observer.traces).toHaveLength(traced);
   });
+
+  it('reuses the warm analysis worker across documentKey and compileOptions switches and ignores stale responses', async () => {
+    const workers: FakeWorker[] = [];
+    const createAnalysisWorker = vi.fn(() => {
+      const worker = fakeWorker();
+      workers.push(worker);
+      return worker as unknown as Worker;
+    });
+    const observer = recordObserver();
+    const { render } = createHost();
+
+    await render({ value: '# Doc A', documentKey: 'A', observer, createAnalysisWorker });
+    await vi.waitFor(() => expect(workers).toHaveLength(1));
+    await vi.waitFor(() => expect(lastRequest(workers[0])?.source).toBe('# Doc A'));
+    const docARequest = lastRequest(workers[0])!;
+
+    // Switch documentKey with new text while Doc A is still in-flight:
+    // the warm worker must be reused (not terminated/recreated), Doc A's late
+    // response must be discarded, and Doc B must drain onto the same worker.
+    await render({ value: '# Doc B', documentKey: 'B', observer, createAnalysisWorker });
+    expect(createAnalysisWorker).toHaveBeenCalledTimes(1);
+    expect(workers[0].terminated).toBe(false);
+    await act(async () => { workers[0].onmessage?.(failedCompileEvent(docARequest.id, [issue('Stale Doc A')])); });
+    expect(observer.diagnostics).toEqual([]);
+    await vi.waitFor(() => expect(lastRequest(workers[0])?.source).toBe('# Doc B'));
+    const docBRequest = lastRequest(workers[0])!;
+
+    // Current response for Doc B is accepted.
+    await act(async () => { workers[0].onmessage?.(failedCompileEvent(docBRequest.id, [issue('Current Doc B')])); });
+    expect(observer.diagnostics.map(d => d.message)).toEqual(['Current Doc B']);
+
+    // Switch documentKey with identical text: worker still reused and re-scheduled.
+    await render({ value: '# Doc B', documentKey: 'C', observer, createAnalysisWorker });
+    await vi.waitFor(() => expect(lastRequest(workers[0])?.id).not.toBe(docBRequest.id));
+    expect(createAnalysisWorker).toHaveBeenCalledTimes(1);
+    expect(workers[0].terminated).toBe(false);
+    const docCRequest = lastRequest(workers[0])!;
+
+    // Toggle compileOptions while Doc C is in-flight: worker still reused,
+    // Doc C's late response ignored, and the new options request drains next.
+    const nextOptions: LocalCompileOptions = { enableCss: false };
+    await render({ value: '# Doc B', documentKey: 'C', compileOptions: nextOptions, observer, createAnalysisWorker });
+    expect(createAnalysisWorker).toHaveBeenCalledTimes(1);
+    expect(workers[0].terminated).toBe(false);
+    await act(async () => { workers[0].onmessage?.(failedCompileEvent(docCRequest.id, [issue('Stale Doc C')])); });
+    expect(observer.diagnostics.map(d => d.message)).toEqual(['Current Doc B']);
+    await vi.waitFor(() => expect(lastRequest(workers[0])?.options).toMatchObject(nextOptions));
+    const optRequest = lastRequest(workers[0])!;
+    await act(async () => { workers[0].onmessage?.(failedCompileEvent(optRequest.id, [issue('Current Options')])); });
+    expect(observer.diagnostics.map(d => d.message)).toEqual(['Current Doc B', 'Current Options']);
+  });
 });
 
 describe('document capabilities at the editor boundary', () => {
